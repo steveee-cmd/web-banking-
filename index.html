@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>UNPIX Mobile</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1565C0">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root {
+  --primary: #1565C0;
+  --primary-light: #1E88E5;
+  --primary-pale: #E3F2FD;
+  --primary-grad: linear-gradient(135deg, #1565C0 0%, #1E88E5 60%, #42A5F5 100%);
+  --bg: #F0F4FF;
+  --card: #FFFFFF;
+  --text: #1A1A2E;
+  --text-muted: #6B7280;
+  --success: #22C55E;
+  --danger: #EF4444;
+  --border: #E5E7EB;
+  --shadow: 0 2px 16px rgba(21,101,192,0.12);
+  --radius: 16px;
+  --nav-h: 68px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#C8D8F0;font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;color:var(--text)}
+#app{max-width:390px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,0.2)}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;transition:opacity .18s,transform .18s}
+.page::-webkit-scrollbar{display:none}
+.page.hidden{opacity:0;pointer-events:none}
+.page.slide-left{transform:translateX(-20px)}
+.page.slide-right{transform:translateX(20px)}
+
+/* SPLASH */
+.splash-page{background:var(--primary-grad);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.splash-logo{color:#fff;text-align:center}
+.splash-logo .brand{font-size:48px;font-weight:900;letter-spacing:4px;text-shadow:0 2px 20px rgba(0,0,0,0.2)}
+.splash-logo .sub{font-size:18px;font-style:italic;letter-spacing:6px;opacity:0.85}
+.splash-dots{display:flex;gap:8px}
+.splash-dots span{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.5);animation:dotPulse 1.4s infinite}
+.splash-dots span:nth-child(2){animation-delay:.2s}
+.splash-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dotPulse{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* LOGIN */
+.login-page{background:#fff;min-height:100vh}
+.login-header{background:var(--primary-grad);padding:36px 24px 0;border-radius:0 0 40px 40px;position:relative;overflow:hidden;min-height:300px}
+.login-header::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.08)}
+.login-header::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.06)}
+.login-logo{color:#fff;text-align:center;position:relative;z-index:1}
+.login-logo .brand{font-size:36px;font-weight:900;letter-spacing:3px}
+.login-logo .sub{font-size:14px;font-style:italic;letter-spacing:5px;opacity:0.85}
+.login-ilus{display:flex;justify-content:center;margin-top:12px;position:relative;z-index:1}
+.login-body{padding:0 20px 30px;background:#fff;border-radius:24px 24px 0 0;margin-top:-16px;position:relative;z-index:2}
+.fast-menu-title{display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px;color:var(--text);padding:22px 0 14px}
+.fast-menu-title span{width:18px;height:18px;border:2px solid var(--text-muted);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-muted)}
+.fast-menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:24px}
+.fast-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.fast-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--shadow)}
+.fast-label{font-size:11px;color:var(--text-muted);text-align:center;line-height:1.3}
+.login-btns{display:flex;gap:10px}
+.btn-login{flex:1;background:var(--primary-grad);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:transform .1s,box-shadow .2s;box-shadow:0 4px 20px rgba(21,101,192,0.35)}
+.btn-login:active{transform:scale(0.97)}
+.btn-fp{width:56px;height:56px;background:var(--primary-pale);border:2px solid var(--primary);border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:24px;transition:transform .1s}
+.btn-fp:active{transform:scale(0.95)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);opacity:0;transition:opacity .2s;pointer-events:none}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-box{background:#fff;border-radius:28px 28px 0 0;padding:28px 24px 36px;width:100%;max-width:390px;transform:translateY(100%);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.modal-overlay.show .modal-box{transform:translateY(0)}
+.modal-title{text-align:center;font-size:18px;font-weight:700;margin-bottom:6px}
+.modal-sub{text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:28px}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:28px}
+.pin-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);transition:all .15s}
+.pin-dot.filled{background:var(--primary);border-color:var(--primary);transform:scale(1.1)}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pin-key{background:#F8F9FF;border:none;border-radius:14px;padding:16px;font-size:20px;font-weight:600;cursor:pointer;transition:transform .1s,background .1s;display:flex;align-items:center;justify-content:center}
+.pin-key:active{transform:scale(0.93);background:var(--primary-pale)}
+.pin-key.del{background:transparent;color:var(--danger)}
+.pin-error{text-align:center;color:var(--danger);font-size:13px;font-weight:600;min-height:20px;margin-bottom:8px}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:390px;height:var(--nav-h);background:#fff;display:flex;align-items:center;justify-content:space-around;box-shadow:0 -2px 20px rgba(0,0,0,0.08);z-index:50;border-top:1px solid var(--border)}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:8px 12px;border-radius:12px;transition:all .15s;flex:1;position:relative}
+.nav-item .nav-icon{font-size:22px;transition:transform .15s}
+.nav-item .nav-label{font-size:10px;color:var(--text-muted);font-weight:500;transition:color .15s}
+.nav-item.active .nav-label{color:var(--primary);font-weight:700}
+.nav-item.active .nav-icon{transform:scale(1.1)}
+.nav-badge{position:absolute;top:4px;right:8px;background:var(--danger);color:#fff;border-radius:10px;font-size:9px;font-weight:700;padding:1px 5px;min-width:16px;text-align:center}
+.nav-qr-wrap{flex:1;display:flex;justify-content:center;align-items:flex-end;padding-bottom:8px}
+.nav-qr{width:56px;height:56px;background:var(--primary-grad);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(21,101,192,0.4);border:3px solid #fff;margin-bottom:8px;transition:transform .15s}
+.nav-qr:active{transform:scale(0.93)}
+
+/* HOME */
+.home-header{background:var(--primary-grad);padding:18px 20px 24px;position:relative;overflow:hidden}
+.home-header::before{content:'';position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,0.07)}
+.home-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;position:relative;z-index:1}
+.status-dot{width:10px;height:10px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,0.25)}
+.home-brand{text-align:center;flex:1}
+.brand-name{font-size:19px;font-weight:800;color:#fff;letter-spacing:1px;line-height:1.1}
+.brand-sub{font-size:10px;font-weight:600;color:rgba(255,255,255,0.85);letter-spacing:2px;text-transform:uppercase}
+.home-greeting .hello{font-size:13px;color:rgba(255,255,255,0.8)}
+.home-greeting .name{font-size:17px;font-weight:700;color:#fff}
+.notif-btn{position:relative;width:34px;height:34px;background:rgba(255,255,255,0.18);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:none}
+.notif-badge{position:absolute;top:-3px;right:-3px;background:var(--danger);color:#fff;border-radius:50%;width:17px;height:17px;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--primary)}
+.saldo-section{position:relative;z-index:1;text-align:center}
+.saldo-label{font-size:12px;color:rgba(255,255,255,0.85);margin-bottom:4px}
+.saldo-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px}
+.saldo-amount{font-size:22px;font-weight:800;color:#fff;letter-spacing:.3px;transition:filter .3s}
+.saldo-amount.hidden{filter:blur(8px)}
+.eye-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.85);display:flex;align-items:center;padding:0}
+.btn-rekening-lain{background:transparent;border:1.5px solid rgba(255,255,255,0.7);color:#fff;border-radius:20px;padding:6px 18px;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-rekening-lain:hover{background:rgba(255,255,255,0.15)}
+
+/* MENU GRID */
+.menu-card{background:#fff;border-radius:20px;margin:-12px 12px 0;padding:16px 8px;box-shadow:var(--shadow);position:relative;z-index:5}
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.menu-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;cursor:pointer;border-radius:12px;transition:background .15s}
+.menu-item:active{background:var(--primary-pale)}
+.menu-icon-wrap{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.menu-label{font-size:10.5px;color:var(--text-muted);text-align:center;line-height:1.3;font-weight:500}
+
+/* SECTIONS */
+.home-body{padding:16px 14px calc(var(--nav-h) + 20px)}
+.section-card{background:#fff;border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 8px rgba(0,0,0,0.06)}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:700}
+.section-link{font-size:12px;color:var(--primary);font-weight:600;cursor:pointer}
+
+/* PROMO BANNER */
+.promo-scroll{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.promo-scroll::-webkit-scrollbar{display:none}
+.promo-card{min-width:200px;border-radius:14px;padding:14px;color:#fff;flex-shrink:0;position:relative;overflow:hidden}
+.promo-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.15)}
+.promo-card .ptag{font-size:10px;opacity:0.85;margin-bottom:4px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.promo-card .ptitle{font-size:14px;font-weight:700;line-height:1.3}
+
+/* DOMPET DIGITAL */
+.dompet-list{display:flex;flex-direction:column;gap:10px}
+.dompet-item{display:flex;align-items:center;gap:12px;padding:10px;background:#F8F9FF;border-radius:12px;cursor:pointer;transition:background .15s}
+.dompet-item:active{background:var(--primary-pale)}
+.dompet-logo{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0}
+.dompet-info{flex:1}
+.dompet-name{font-weight:600;font-size:14px}
+.dompet-status{font-size:11px;margin-top:1px}
+.dompet-status.connected{color:var(--success)}
+.dompet-status.disconnected{color:var(--primary)}
+.dompet-saldo{font-size:12px;color:var(--text-muted);text-align:right}
+
+/* CATATAN KEUANGAN */
+.catatan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.catatan-item{background:#F8F9FF;border-radius:12px;padding:12px}
+.catatan-item-header{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.catatan-item-header .arrow{font-size:18px}
+.catatan-item-label{font-size:11px;color:var(--text-muted)}
+.catatan-item-amount{font-size:16px;font-weight:700}
+.catatan-item-amount.income{color:var(--success)}
+.catatan-item-amount.expense{color:var(--danger)}
+.catatan-selisih{background:#F8F9FF;border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--text-muted)}
+.catatan-selisih span{color:var(--success);font-weight:700}
+
+/* COMMON */
+.page-header{display:flex;align-items:center;gap:14px;padding:52px 20px 16px;background:var(--primary-grad)}
+.back-btn{width:36px;height:36px;background:rgba(255,255,255,0.2);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;cursor:pointer}
+.page-title{font-size:18px;font-weight:700;color:#fff}
+.page-body{padding:16px 14px calc(var(--nav-h) + 20px)}
+.input-group{margin-bottom:16px}
+.input-label{font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.input-field{width:100%;background:#F8F9FF;border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;font-size:14px;color:var(--text);outline:none;transition:border-color .2s;font-family:inherit}
+.input-field:focus{border-color:var(--primary);background:#fff}
+.input-field.error{border-color:var(--danger)}
+.input-select{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236B7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.btn-primary{width:100%;background:var(--primary-grad);color:#fff;border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s,box-shadow .2s;box-shadow:0 4px 20px rgba(21,101,192,0.3);letter-spacing:.5px}
+.btn-primary:active{transform:scale(0.98)}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed}
+.btn-outline{width:100%;background:#fff;color:var(--primary);border:2px solid var(--primary);border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-outline:active{background:var(--primary-pale)}
+.btn-danger{width:100%;background:#FEF2F2;color:var(--danger);border:2px solid var(--danger);border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+.error-msg{color:var(--danger);font-size:12px;margin-top:4px;font-weight:600}
+.success-msg{color:var(--success);font-size:12px;margin-top:4px;font-weight:600}
+
+/* TABS */
+.tab-bar{display:flex;background:#F0F4FF;border-radius:12px;padding:4px;margin-bottom:16px}
+.tab-btn{flex:1;padding:9px;border:none;background:transparent;border-radius:10px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .2s}
+.tab-btn.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+
+/* CHIP FILTER */
+.chip-row{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--text-muted);transition:all .15s}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* TRANSACTION LIST */
+.trx-item{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #F0F0F0;cursor:pointer;transition:background .15s}
+.trx-item:last-child{border-bottom:none}
+.trx-item:active{background:#F8F9FF}
+.trx-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;color:#37474F}
+.trx-info{flex:1}
+.trx-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.trx-date{font-size:11px;color:var(--text-muted)}
+.trx-amount{font-size:15px;font-weight:700}
+.trx-amount.income{color:var(--success)}
+.trx-amount.expense{color:var(--danger)}
+
+/* SUMMARY CARD */
+.summary-card{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.summary-item{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 6px rgba(0,0,0,0.06)}
+.summary-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.summary-amount{font-size:16px;font-weight:700}
+.summary-amount.income{color:var(--success)}
+.summary-amount.expense{color:var(--danger)}
+
+/* SUCCESS PAGE */
+.success-page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;background:#fff}
+.success-icon{width:100px;height:100px;background:linear-gradient(135deg,#22C55E,#16A34A);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:24px;box-shadow:0 8px 32px rgba(34,197,94,0.3);animation:popIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.success-title{font-size:24px;font-weight:800;margin-bottom:8px;color:var(--text)}
+.success-sub{font-size:14px;color:var(--text-muted);margin-bottom:28px}
+.detail-box{background:#F8F9FF;border-radius:16px;padding:16px;width:100%;margin-bottom:24px;text-align:left}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.detail-row:last-child{border-bottom:none}
+.detail-key{font-size:12px;color:var(--text-muted)}
+.detail-val{font-size:13px;font-weight:600;text-align:right;max-width:60%}
+.detail-val.green{color:var(--success)}
+
+/* NOMINAL GRID */
+.nominal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.nominal-btn{padding:14px 8px;background:#F8F9FF;border:2px solid var(--border);border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s;color:var(--text)}
+.nominal-btn:active,.nominal-btn.selected{background:var(--primary-pale);border-color:var(--primary);color:var(--primary)}
+
+/* PROFILE */
+.profile-header{background:var(--primary-grad);padding:60px 20px 40px;text-align:center;position:relative;overflow:hidden}
+.profile-header::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.07)}
+.avatar{width:80px;height:80px;background:linear-gradient(135deg,#fff3,#fff1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;margin:0 auto 12px;border:3px solid rgba(255,255,255,0.5)}
+.profile-name{font-size:20px;font-weight:800;color:#fff;margin-bottom:4px}
+.profile-rek{font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:8px}
+.profile-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.2);border-radius:20px;padding:4px 12px;font-size:11px;color:#fff;font-weight:600;border:1px solid rgba(255,255,255,0.4)}
+.menu-list{background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,0.06)}
+.menu-row{display:flex;align-items:center;gap:14px;padding:15px 16px;border-bottom:1px solid #F5F5F5;cursor:pointer;transition:background .15s}
+.menu-row:last-child{border-bottom:none}
+.menu-row:active{background:#F8F9FF}
+.menu-row-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:#37474F}
+.menu-row-text{flex:1}
+.menu-row-title{font-size:14px;font-weight:600}
+.menu-row-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+.menu-row-right{display:flex;align-items:center;gap:6px;color:var(--text-muted);font-size:18px}
+.menu-badge{background:var(--primary);color:#fff;border-radius:10px;font-size:10px;font-weight:700;padding:2px 7px}
+
+/* NOTIF */
+.notif-item{display:flex;gap:12px;padding:14px;border-bottom:1px solid #F5F5F5;cursor:pointer;transition:background .15s;position:relative}
+.notif-item:active{background:#F8F9FF}
+.notif-item.unread{background:#F0F7FF}
+.notif-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary);border-radius:0 4px 4px 0}
+.notif-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;color:#37474F}
+.notif-info{flex:1}
+.notif-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.notif-desc{font-size:12px;color:var(--text-muted);line-height:1.4}
+.notif-time{font-size:10px;color:var(--text-muted);margin-top:4px}
+
+/* QR SCANNER */
+.qr-screen{background:#000;min-height:100vh;position:relative}
+.qr-area{position:relative;width:100%;height:300px;display:flex;align-items:center;justify-content:center}
+.qr-frame{width:220px;height:220px;position:relative}
+.qr-corner{position:absolute;width:30px;height:30px;border-color:#fff;border-style:solid}
+.qr-corner.tl{top:0;left:0;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
+.qr-corner.tr{top:0;right:0;border-width:3px 3px 0 0;border-radius:0 4px 0 0}
+.qr-corner.bl{bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 4px}
+.qr-corner.br{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 4px 0}
+.qr-scan-line{position:absolute;left:0;right:0;height:2px;background:var(--primary);animation:scanLine 2s linear infinite}
+@keyframes scanLine{0%{top:0}100%{top:100%}}
+.qr-info{color:rgba(255,255,255,0.7);text-align:center;font-size:13px;padding:16px}
+
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #F5F5F5}
+.toggle-wrap:last-child{border-bottom:none}
+.toggle-label{font-size:14px;font-weight:600}
+.toggle-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.toggle{width:48px;height:26px;background:#E5E7EB;border-radius:13px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+.toggle.on::after{left:25px}
+
+/* COUNTDOWN */
+.countdown{font-size:32px;font-weight:800;color:var(--primary);text-align:center;font-variant-numeric:tabular-nums}
+.otp-box{font-size:32px;font-weight:800;color:var(--text);letter-spacing:8px;text-align:center;background:#F8F9FF;border-radius:14px;padding:16px;margin:12px 0;font-variant-numeric:tabular-nums}
+
+/* DUMMY QR */
+.qr-dummy{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:180px;height:180px;margin:0 auto}
+.qr-cell{border-radius:1px}
+
+/* KONFIRMASI BOX */
+.konfirm-box{background:#F8F9FF;border-radius:16px;padding:16px;margin-bottom:20px}
+.konfirm-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+.konfirm-row:last-child{border-bottom:none}
+.konfirm-key{font-size:12px;color:var(--text-muted)}
+.konfirm-val{font-size:13px;font-weight:600;text-align:right;max-width:65%}
+
+/* FAVORIT */
+.favorit-scroll{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px;margin-bottom:8px}
+.favorit-scroll::-webkit-scrollbar{display:none}
+.favorit-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0}
+.favorit-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;border:2px solid var(--primary-pale)}
+.favorit-name{font-size:10px;color:var(--text-muted);text-align:center;max-width:60px;line-height:1.2}
+
+/* LOADING SPINNER */
+.spinner{width:28px;height:28px;border:3px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.empty-state{text-align:center;padding:50px 20px;color:var(--text-muted)}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty-text{font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="modal-pin" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title" id="pin-title">Masukkan PIN</div>
+      <div class="modal-sub" id="pin-sub">Masukkan 6 digit PIN kamu</div>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot" id="pd0"></div>
+        <div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div>
+        <div class="pin-dot" id="pd3"></div>
+        <div class="pin-dot" id="pd4"></div>
+        <div class="pin-dot" id="pd5"></div>
+      </div>
+      <div class="pin-error" id="pin-error"></div>
+      <div class="pin-keypad">
+        <button class="pin-key" onclick="pinPress('1')">1</button>
+        <button class="pin-key" onclick="pinPress('2')">2</button>
+        <button class="pin-key" onclick="pinPress('3')">3</button>
+        <button class="pin-key" onclick="pinPress('4')">4</button>
+        <button class="pin-key" onclick="pinPress('5')">5</button>
+        <button class="pin-key" onclick="pinPress('6')">6</button>
+        <button class="pin-key" onclick="pinPress('7')">7</button>
+        <button class="pin-key" onclick="pinPress('8')">8</button>
+        <button class="pin-key" onclick="pinPress('9')">9</button>
+        <button class="pin-key" onclick="pinPress('close')" style="font-size:14px">Batal</button>
+        <button class="pin-key" onclick="pinPress('0')">0</button>
+        <button class="pin-key del" onclick="pinPress('del')">⌫</button>
+      </div>
+    </div>
+  </div>
+  <div id="page-container"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+const state = {
+  page: 'splash',
+  prevPage: null,
+  saldoVisible: true,
+  pinAttempts: 0,
+  pinLocked: false,
+  pinCallback: null,
+  pinMode: 'verify', // verify | change-old | change-new | change-confirm
+  tempNewPin: '',
+  notifCount: 3,
+  activeTab: 'home',
+  user: {
+    nama: 'Mulia Ningsih',
+    rekening: '8801-2345-6789',
+    saldo: 100000000,
+    pin: '123456',
+    poin: 2450,
+    tier: 'Premium'
+  },
+  dompet: {
+    gopay:      { nama:'GoPay',      logo:'G', color:'#00AED6', bg:'#00AED6', connected:true,  saldo:150000 },
+    ovo:        { nama:'OVO',        logo:'O', color:'#4C3494', bg:'#4C3494', connected:false, saldo:0 },
+    dana:       { nama:'Dana',       logo:'D', color:'#108EE9', bg:'#108EE9', connected:true,  saldo:75000 },
+    shopeepay:  { nama:'ShopeePay', logo:'S', color:'#EE4D2D', bg:'#EE4D2D', connected:false, saldo:0 },
+  },
+  transaksi: [
+    {id:'T001',icon:'👤',bg:'#E8F5E9',nama:'Transfer Masuk - Budi Santoso',kat:'Transfer Masuk',tgl:'Kemarin 14:22',amount:500000,type:'income',ref:'REF001234'},
+    {id:'T002',icon:'📱',bg:'#FFF3E0',nama:'Pulsa Telkomsel 082312345678',kat:'Pulsa',tgl:'Kemarin 10:05',amount:-50000,type:'expense',ref:'REF001235'},
+    {id:'T003',icon:'💸',bg:'#FCE4EC',nama:'Transfer ke Siti Rahayu',kat:'Transfer Keluar',tgl:'2 hari lalu 16:30',amount:-250000,type:'expense',ref:'REF001236'},
+    {id:'T004',icon:'⚡',bg:'#FFF9C4',nama:'Bayar Listrik PLN',kat:'Utilitas',tgl:'3 hari lalu 09:15',amount:-187500,type:'expense',ref:'REF001237'},
+    {id:'T005',icon:'🏧',bg:'#E8F5E9',nama:'Topup dari ATM BCA',kat:'Topup',tgl:'4 hari lalu 11:00',amount:2000000,type:'income',ref:'REF001238'},
+    {id:'T006',icon:'🛒',bg:'#FCE4EC',nama:'Belanja Shopee',kat:'E-Commerce',tgl:'5 hari lalu 20:45',amount:-345000,type:'expense',ref:'REF001239'},
+    {id:'T007',icon:'👤',bg:'#E8F5E9',nama:'Transfer Masuk - Ahmad Fauzi',kat:'Transfer Masuk',tgl:'6 hari lalu 13:10',amount:1500000,type:'income',ref:'REF001240'},
+    {id:'T008',icon:'📡',bg:'#EDE7F6',nama:'Paket Data 5GB Telkomsel',kat:'Data',tgl:'7 hari lalu 08:30',amount:-85000,type:'expense',ref:'REF001241'},
+    {id:'T009',icon:'💚',bg:'#E8F5E9',nama:'Cashback GoPay',kat:'Cashback',tgl:'7 hari lalu 08:30',amount:15000,type:'income',ref:'REF001242'},
+    {id:'T010',icon:'💸',bg:'#FCE4EC',nama:'Transfer ke Dewi Lestari',kat:'Transfer Keluar',tgl:'Minggu lalu 19:00',amount:-750000,type:'expense',ref:'REF001243'},
+  ],
+  notifikasi: [
+    {id:'N001',icon:'💸',bg:'#E8F5E9',title:'Transfer Masuk',desc:'Kamu menerima transfer Rp 500.000 dari Budi Santoso',time:'Kemarin',read:false,cat:'transaksi'},
+    {id:'N002',icon:'🎁',bg:'#FFF3E0',title:'Promo Cashback 10%',desc:'Dapatkan cashback 10% untuk setiap transfer hari ini!',time:'Kemarin',read:false,cat:'promo'},
+    {id:'N003',icon:'🔔',bg:'#EDE7F6',title:'Login Berhasil',desc:'Akun kamu berhasil masuk dari perangkat ini',time:'Kemarin',read:false,cat:'sistem'},
+    {id:'N004',icon:'⚡',bg:'#FFF9C4',title:'Tagihan Listrik',desc:'Tagihan listrik PLN kamu bulan ini sebesar Rp 187.500',time:'3 hari lalu',read:true,cat:'sistem'},
+    {id:'N005',icon:'🎯',bg:'#FCE4EC',title:'Poin Reward',desc:'Kamu mendapatkan 50 poin dari transaksi terakhir',time:'5 hari lalu',read:true,cat:'promo'},
+  ],
+  filterMutasi: 'semua',
+  filterNotif: 'semua',
+  selectedTab: { transfer:null, tarik:null, pulsa:'pulsa', dompet:null, qr:'scan' },
+  countdown: null,
+};
+
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+function emojiIcon(e){
+  const map = {
+    '👤': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="8" r="4" fill="currentColor"/><path d="M3 19c0-3.5 3.5-6 8-6s8 2.5 8 6H3z" fill="currentColor"/></svg>`,
+    '📱': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="6" y="2" width="10" height="18" rx="2.5" fill="currentColor"/><rect x="8" y="5" width="6" height="10" rx="0.5" fill="white" opacity="0.85"/><circle cx="11" cy="17" r="1" fill="white" opacity="0.85"/></svg>`,
+    '💸': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="6" width="14" height="9" rx="2" fill="currentColor" transform="rotate(-8 9 10)"/><circle cx="9" cy="10.5" r="2.5" fill="white" opacity="0.85"/><path d="M16 5l4 2-2 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+    '⚡': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M12 2L6 12h5l-1 8 7-11h-5l1-7z" fill="currentColor"/></svg>`,
+    '🏧': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="4" width="18" height="14" rx="2.5" fill="currentColor"/><rect x="5" y="7" width="6" height="4" rx="0.5" fill="white" opacity="0.85"/><rect x="13" y="7" width="4" height="1.5" rx="0.5" fill="white" opacity="0.6"/><rect x="13" y="10" width="4" height="1.5" rx="0.5" fill="white" opacity="0.6"/><rect x="5" y="13" width="12" height="1.5" rx="0.5" fill="white" opacity="0.6"/></svg>`,
+    '🛒': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M2 3h2l2 12h11l2-8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="8" cy="19" r="1.6" fill="currentColor"/><circle cx="15" cy="19" r="1.6" fill="currentColor"/></svg>`,
+    '📡': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="15" r="2" fill="currentColor"/><path d="M6 12c2.8-2.8 7.2-2.8 10 0M3 9c4.4-4.4 11.6-4.4 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`,
+    '💚': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 19s-7-4.4-7-10a4.5 4.5 0 017-3.6A4.5 4.5 0 0118 9c0 5.6-7 10-7 10z" fill="currentColor"/></svg>`,
+    '💵': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="5" width="18" height="12" rx="2" fill="currentColor"/><circle cx="11" cy="11" r="3" fill="white" opacity="0.85"/></svg>`,
+    '🏪': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 9l1-5h14l1 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="4" y="9" width="14" height="10" rx="1" fill="currentColor"/><rect x="9" y="13" width="4" height="6" fill="white" opacity="0.85"/></svg>`,
+    '🎁': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="3" y="9" width="16" height="10" rx="1.5" fill="currentColor"/><rect x="3" y="6" width="16" height="4" rx="1" fill="currentColor"/><rect x="10" y="6" width="2" height="13" fill="white" opacity="0.6"/><path d="M11 6c0-2-2-3.5-3.5-3.5S6 4 7.5 6M11 6c0-2 2-3.5 3.5-3.5S16 4 14.5 6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>`,
+    '🔔': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2c-3.5 0-6 2.5-6 6v5l-2 2v1h16v-1l-2-2V8c0-3.5-2.5-6-6-6z" fill="currentColor"/><path d="M9 19a2 2 0 004 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>`,
+    '🎯': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="11" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="11" r="1.6" fill="currentColor"/></svg>`,
+    '🔒': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="4" y="9" width="14" height="10" rx="2" fill="currentColor"/><path d="M7 9V6a4 4 0 018 0v3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="11" cy="14" r="1.5" fill="white"/></svg>`,
+    '❓': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 8.5a2.5 2.5 0 015 .5c0 2-2.5 2-2.5 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="11" cy="16" r="0.9" fill="currentColor"/></svg>`,
+    '📞': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M5 3c1 0 3 0 3 1.5 0 1.5-1.5 1.5-1.5 3 0 3 4.5 7.5 7.5 7.5 1.5 0 1.5-1.5 3-1.5C18.5 13.5 19 16 19 17c0 1.5-1.5 2-3 2-7 0-14-7-14-14 0-1.5.5-2 2-2z" fill="currentColor"/></svg>`,
+    '⚙️': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 2v2.5M11 17.5V20M2 11h2.5M17.5 11H20M4.5 4.5l1.8 1.8M15.7 15.7l1.8 1.8M4.5 17.5l1.8-1.8M15.7 6.3l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    '🚪': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 2H5a2 2 0 00-2 2v14a2 2 0 002 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M14 7l4 4-4 4M18 11H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+    '☕': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 8h13v5a5 5 0 01-5 5H8a5 5 0 01-5-5V8z" fill="currentColor"/><path d="M16 9h2a2 2 0 010 4h-2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M6 5c0-1 1-1 1-2M10 5c0-1 1-1 1-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>`,
+    '🎬': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="6" width="18" height="13" rx="1.5" fill="currentColor"/><path d="M2 6l3-4h3l-3 4M9 6l3-4h3l-3 4M16 6l2-3" stroke="currentColor" stroke-width="0" fill="currentColor"/></svg>`,
+    '✈️': `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2l3 7 6 2-6 1-3 8-3-8-6-1 6-2z" fill="currentColor"/></svg>`,
+  };
+  return map[e] || `<span style="font-size:18px">${e}</span>`;
+}
+function fmt(n){
+  return 'Rp '+Math.abs(n).toLocaleString('id-ID');
+}
+function fmtFull(n){
+  const abs=Math.abs(n);
+  return 'Rp '+abs.toLocaleString('id-ID',{minimumFractionDigits:2});
+}
+function genRef(){
+  return 'REF'+Date.now().toString().slice(-9);
+}
+function genOTP(){
+  return Math.floor(100000+Math.random()*900000).toString();
+}
+function now(){
+  const d=new Date();
+  return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+}
+
+function calcMutasi(){
+  const income=state.transaksi.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expense=state.transaksi.filter(t=>t.type==='expense').reduce((s,t)=>s+Math.abs(t.amount),0);
+  return {income,expense,selisih:income-expense};
+}
+
+function updateSaldo(delta){
+  state.user.saldo+=delta;
+  const el=document.getElementById('saldo-display');
+  if(el) el.textContent=fmtFull(state.user.saldo);
+}
+
+function addTrx(trx){
+  state.transaksi.unshift({...trx,id:'T'+Date.now(),tgl:now(),ref:genRef()});
+  updateSaldo(trx.amount);
+  addNotif({
+    icon: trx.amount>0?'💚':'💸',
+    bg: trx.amount>0?'#E8F5E9':'#FCE4EC',
+    title: trx.amount>0?'Dana Masuk':'Dana Keluar',
+    desc: (trx.amount>0?'+':'')+fmt(trx.amount)+' - '+trx.nama,
+    time:'Baru saja', read:false, cat:'transaksi'
+  });
+}
+
+function addNotif(notif){
+  state.notifikasi.unshift({...notif,id:'N'+Date.now()});
+  state.notifCount++;
+  const badge=document.getElementById('nav-badge');
+  if(badge){badge.textContent=state.notifCount;badge.style.display=state.notifCount>0?'flex':'none';}
+  const hbadge=document.getElementById('home-notif-badge');
+  if(hbadge){hbadge.textContent=state.notifCount;hbadge.style.display=state.notifCount>0?'flex':'none';}
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+function navigate(page, data){
+  state.prevPage=state.page;
+  state.page=page;
+  if(data) state.navData=data;
+  const c=document.getElementById('page-container');
+  c.style.opacity='0';
+  setTimeout(()=>{
+    render(page);
+    c.style.opacity='1';
+    c.scrollTop=0;
+  },140);
+}
+
+function goBack(){
+  navigate(state.prevPage||'home');
+}
+
+// ══════════════════════════════════════════
+//  PIN MODAL
+// ══════════════════════════════════════════
+let pinCurrent='';
+
+function showPin(title,sub,callback){
+  pinCurrent='';
+  state.pinCallback=callback;
+  updatePinDots();
+  document.getElementById('pin-title').textContent=title||'Masukkan PIN';
+  document.getElementById('pin-sub').textContent=sub||'Masukkan 6 digit PIN kamu';
+  document.getElementById('pin-error').textContent='';
+  document.getElementById('modal-pin').classList.add('show');
+}
+
+function closePin(){
+  document.getElementById('modal-pin').classList.remove('show');
+  pinCurrent='';
+}
+
+function updatePinDots(){
+  for(let i=0;i<6;i++){
+    const d=document.getElementById('pd'+i);
+    if(d) d.classList.toggle('filled',i<pinCurrent.length);
+  }
+}
+
+function pinPress(v){
+  if(v==='close'){closePin();return;}
+  if(state.pinLocked){document.getElementById('pin-error').textContent='PIN terkunci. Tunggu 30 detik.';return;}
+  if(v==='del'){pinCurrent=pinCurrent.slice(0,-1);}
+  else if(pinCurrent.length<6){pinCurrent+=v;}
+  updatePinDots();
+  if(pinCurrent.length===6){
+    setTimeout(()=>{
+      if(pinCurrent===state.user.pin){
+        state.pinAttempts=0;
+        closePin();
+        if(state.pinCallback) state.pinCallback(true);
+      } else {
+        state.pinAttempts++;
+        const sisa=3-state.pinAttempts;
+        if(sisa<=0){
+          state.pinLocked=true;
+          document.getElementById('pin-error').textContent='PIN salah 3x! Terkunci 30 detik.';
+          document.getElementById('pin-dots').classList.add('shake');
+          setTimeout(()=>{document.getElementById('pin-dots').classList.remove('shake');},400);
+          let lock=30;
+          const t=setInterval(()=>{
+            lock--;
+            const e=document.getElementById('pin-error');
+            if(e) e.textContent=`Terkunci ${lock} detik lagi...`;
+            if(lock<=0){clearInterval(t);state.pinLocked=false;state.pinAttempts=0;if(document.getElementById('pin-error'))document.getElementById('pin-error').textContent='';}
+          },1000);
+        } else {
+          document.getElementById('pin-error').textContent=`PIN salah! Sisa ${sisa} percobaan.`;
+          document.getElementById('pin-dots').classList.add('shake');
+          setTimeout(()=>{document.getElementById('pin-dots').classList.remove('shake');},400);
+        }
+        pinCurrent='';updatePinDots();
+        if(state.pinCallback) state.pinCallback(false);
+      }
+    },300);
+  }
+}
+
+// ══════════════════════════════════════════
+//  RENDER PAGES
+// ══════════════════════════════════════════
+function render(page){
+  const c=document.getElementById('page-container');
+  const renders={
+    splash:renderSplash, login:renderLogin, home:renderHome,
+    transfer:renderTransfer, transfer_konfirm:renderTransferKonfirm, transfer_sukses:renderTransferSukses,
+    tarik:renderTarik, tarik_otp:renderTarikOTP,
+    setor:renderSetor,
+    pulsa:renderPulsa,
+    listrik:renderListrik,
+    ecommerce:renderEcommerce,
+    dompet:renderDompet,
+    mutasi:renderMutasi,
+    qr:renderQR,
+    aktivitas:renderAktivitas,
+    akun:renderAkun,
+    pin_settings:renderPinSettings,
+    catatan:renderCatatan,
+    reward:renderReward,
+    faq:renderFAQ,
+    trx_detail:renderTrxDetail,
+  };
+  c.innerHTML=(renders[page]||renderHome)();
+  attachEvents(page);
+}
+
+function renderBottomNav(active){
+  const nb=state.notifCount;
+  const navIcons = {
+    home: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <path d="M3 10 L11 3 L19 10 L19 19 L14 19 L14 14 L8 14 L8 19 L3 19 Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>`,
+    mutasi: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <rect x="3" y="3" width="16" height="16" rx="3" stroke="currentColor" stroke-width="2" fill="none"/>
+      <rect x="6" y="7" width="10" height="1.5" rx="0.75" fill="currentColor"/>
+      <rect x="6" y="10.5" width="7" height="1.5" rx="0.75" fill="currentColor"/>
+      <rect x="6" y="14" width="8" height="1.5" rx="0.75" fill="currentColor"/>
+    </svg>`,
+    aktivitas: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <path d="M11 2 C7.5 2 5 4.5 5 8 L5 13 L3 15 L3 16 L19 16 L19 15 L17 13 L17 8 C17 4.5 14.5 2 11 2 Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M9 16 Q9 19 11 19 Q13 19 13 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    </svg>`,
+    akun: `<svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <circle cx="11" cy="8" r="4" stroke="currentColor" stroke-width="2" fill="none"/>
+      <path d="M3 19 C3 15.5 6.5 13 11 13 C15.5 13 19 15.5 19 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </svg>`,
+  };
+  return `<nav class="bottom-nav">
+    <div class="nav-item ${active==='home'?'active':''}" onclick="navigate('home')" style="color:${active==='home'?'var(--primary)':'var(--text-muted)'}">
+      <div class="nav-icon" style="font-size:0">${navIcons.home}</div><div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item ${active==='mutasi'?'active':''}" onclick="navigate('mutasi')" style="color:${active==='mutasi'?'var(--primary)':'var(--text-muted)'}">
+      <div class="nav-icon" style="font-size:0">${navIcons.mutasi}</div><div class="nav-label">Mutasi</div>
+    </div>
+    <div class="nav-qr-wrap">
+      <div class="nav-qr" onclick="navigate('qr')">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="10" height="10" rx="2" stroke="white" stroke-width="2"/>
+          <rect x="5" y="5" width="4" height="4" fill="white"/>
+          <rect x="16" y="2" width="10" height="10" rx="2" stroke="white" stroke-width="2"/>
+          <rect x="19" y="5" width="4" height="4" fill="white"/>
+          <rect x="2" y="16" width="10" height="10" rx="2" stroke="white" stroke-width="2"/>
+          <rect x="5" y="19" width="4" height="4" fill="white"/>
+          <rect x="16" y="16" width="4" height="4" fill="white"/>
+          <rect x="22" y="16" width="4" height="4" fill="white"/>
+          <rect x="16" y="22" width="4" height="4" fill="white"/>
+          <rect x="22" y="22" width="4" height="4" fill="white"/>
+        </svg>
+      </div>
+    </div>
+    <div class="nav-item ${active==='aktivitas'?'active':''}" onclick="navigate('aktivitas')" style="position:relative;color:${active==='aktivitas'?'var(--primary)':'var(--text-muted)'}">
+      <div class="nav-icon" style="font-size:0">${navIcons.aktivitas}</div>
+      ${nb>0?`<div class="nav-badge" id="nav-badge">${nb}</div>`:`<div class="nav-badge" id="nav-badge" style="display:none">${nb}</div>`}
+      <div class="nav-label">Aktivitas</div>
+    </div>
+    <div class="nav-item ${active==='akun'?'active':''}" onclick="navigate('akun')" style="color:${active==='akun'?'var(--primary)':'var(--text-muted)'}">
+      <div class="nav-icon" style="font-size:0">${navIcons.akun}</div><div class="nav-label">Akun</div>
+    </div>
+  </nav>`;
+}
+
+// SPLASH
+function renderSplash(){
+  setTimeout(()=>navigate('login'),2500);
+  return `<div class="page splash-page" style="height:100vh">
+    <div class="splash-logo">
+      <div class="brand">UNPIX</div>
+      <div class="sub">Mobile</div>
+    </div>
+    <div class="splash-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>`;
+}
+
+// LOGIN
+function renderLogin(){
+  const fastMenuSVGs = {
+    catatan: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="4" y="3" width="18" height="20" rx="3" fill="#4CAF50"/>
+      <rect x="7" y="7" width="12" height="1.5" rx="0.75" fill="white" opacity="0.9"/>
+      <rect x="7" y="10.5" width="9" height="1.5" rx="0.75" fill="white" opacity="0.7"/>
+      <rect x="7" y="14" width="10" height="1.5" rx="0.75" fill="white" opacity="0.7"/>
+      <rect x="7" y="17.5" width="7" height="1.5" rx="0.75" fill="white" opacity="0.5"/>
+      <circle cx="19" cy="19" r="5" fill="#2E7D32"/>
+      <path d="M17 19 L18.5 20.5 L21.5 17.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    money: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="3" y="7" width="20" height="13" rx="3" fill="#FF9800"/>
+      <circle cx="13" cy="13.5" r="3.5" fill="#FFF9C4"/>
+      <circle cx="13" cy="13.5" r="2" fill="#F57F17"/>
+      <rect x="3" y="10" width="20" height="2.5" fill="#E65100" opacity="0.3"/>
+      <rect x="5" y="8.5" width="2" height="2" rx="0.5" fill="#FFE0B2"/>
+      <rect x="19" y="14" width="2" height="2" rx="0.5" fill="#FFE0B2"/>
+    </svg>`,
+    dompet: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="3" y="8" width="20" height="13" rx="3" fill="#9C27B0"/>
+      <rect x="3" y="8" width="20" height="4.5" rx="3" fill="#7B1FA2"/>
+      <rect x="3" y="10" width="20" height="2" fill="#7B1FA2"/>
+      <rect x="16" y="12" width="6" height="5" rx="2" fill="#CE93D8"/>
+      <circle cx="19" cy="14.5" r="1.5" fill="#7B1FA2"/>
+      <path d="M5 7 Q13 4 21 7" stroke="#AB47BC" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+    pulsa: `<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="7" y="3" width="12" height="20" rx="3" fill="#2196F3"/>
+      <rect x="9" y="6" width="8" height="11" rx="1" fill="#BBDEFB"/>
+      <rect x="10" y="7.5" width="6" height="1" rx="0.5" fill="#2196F3"/>
+      <rect x="10" y="9.5" width="4" height="1" rx="0.5" fill="#64B5F6"/>
+      <rect x="10" y="11.5" width="5" height="1" rx="0.5" fill="#64B5F6"/>
+      <circle cx="13" cy="20" r="1.2" fill="#BBDEFB"/>
+      <rect x="11" y="4" width="4" height="1" rx="0.5" fill="#0D47A1"/>
+    </svg>`,
+  };
+  const fastMenus=[
+    {svgKey:'catatan',label:'Catatan\nKeuangan',bg:'#E8F5E9'},
+    {svgKey:'money',label:'UNPIX\nMoney',bg:'#FFF3E0'},
+    {svgKey:'dompet',label:'Dompet\nDigital',bg:'#EDE7F6'},
+    {svgKey:'pulsa',label:'Pulsa/\nData',bg:'#E3F2FD'},
+  ];
+  return `<div class="page login-page">
+    <div class="login-header">
+      <div class="login-logo">
+        <div class="brand">UNPIX</div>
+        <div class="sub">Mobile</div>
+      </div>
+      <div class="login-ilus">
+        <svg width="220" height="160" viewBox="0 0 220 160">
+          <circle cx="110" cy="140" r="60" fill="rgba(255,255,255,0.12)"/>
+          <!-- person left -->
+          <circle cx="72" cy="65" r="22" fill="#FF8A65"/>
+          <rect x="50" y="88" width="44" height="55" rx="10" fill="#FF5722"/>
+          <!-- arm up -->
+          <line x1="94" y1="95" x2="118" y2="72" stroke="#FF8A65" stroke-width="10" stroke-linecap="round"/>
+          <!-- person right -->
+          <circle cx="148" cy="65" r="22" fill="#FFCCBC"/>
+          <rect x="126" y="88" width="44" height="55" rx="10" fill="#FF7043"/>
+          <!-- arm up -->
+          <line x1="126" y1="95" x2="102" y2="72" stroke="#FFCCBC" stroke-width="10" stroke-linecap="round"/>
+          <!-- high five hands -->
+          <ellipse cx="110" cy="70" rx="14" ry="10" fill="#FFB74D" transform="rotate(-15 110 70)"/>
+          <!-- stars -->
+          <text x="30" y="40" font-size="16" opacity="0.7">✦</text>
+          <text x="175" y="35" font-size="12" opacity="0.6">✦</text>
+          <text x="155" y="110" font-size="10" opacity="0.5">✦</text>
+          <!-- atm icon -->
+          <rect x="18" y="55" width="32" height="26" rx="4" fill="rgba(255,255,255,0.25)" stroke="white" stroke-width="1.5"/>
+          <rect x="22" y="59" width="10" height="7" rx="1" fill="white" opacity="0.7"/>
+          <rect x="22" y="68" width="24" height="2" rx="1" fill="white" opacity="0.5"/>
+          <rect x="22" y="72" width="16" height="2" rx="1" fill="white" opacity="0.5"/>
+          <!-- card icon -->
+          <rect x="168" y="50" width="32" height="22" rx="4" fill="rgba(255,255,255,0.25)" stroke="white" stroke-width="1.5"/>
+          <rect x="168" y="56" width="32" height="5" fill="rgba(255,255,255,0.4)"/>
+        </svg>
+      </div>
+    </div>
+    <div class="login-body">
+      <div class="fast-menu-title">Fast Menu <span>i</span></div>
+      <div class="fast-menu-grid">
+        ${fastMenus.map(m=>`
+          <div class="fast-item">
+            <div class="fast-icon" style="background:${m.bg}">${fastMenuSVGs[m.svgKey]||''}</div>
+            <div class="fast-label">${m.label}</div>
+          </div>`).join('')}
+      </div>
+      <div class="login-btns">
+        <button class="btn-login" id="btn-login-main">Login</button>
+        <div class="btn-fp" id="btn-fp"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2a7 7 0 00-7 7v2c0 3 1 5.5 2.5 7.5M12 2a7 7 0 017 7v3" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M8 18c-1.5-2-2-4-2-7a6 6 0 0112 0v1" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 7a4 4 0 014 4v1c0 2.5-.5 4.5-1.5 6" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M9 11v1c0 2.5.5 4.5 2 6.5" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M12 11v1.5c0 2 .3 3.5 1.2 5" stroke="var(--primary)" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// HOME
+function renderHome(){
+  const {income,expense,selisih}=calcMutasi();
+  const nb=state.notifCount;
+  const menuSVGs = {
+    tarik: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect x="3" y="7" width="22" height="15" rx="3" fill="#1565C0"/>
+      <rect x="3" y="11" width="22" height="4" fill="#0D47A1"/>
+      <rect x="6" y="15" width="6" height="3" rx="1" fill="#90CAF9"/>
+      <rect x="14" y="15" width="3" height="3" rx="1" fill="#90CAF9"/>
+      <rect x="19" y="15" width="3" height="3" rx="1" fill="#90CAF9"/>
+      <rect x="9" y="20" width="10" height="4" rx="1" fill="#1565C0"/>
+      <rect x="11" y="22" width="6" height="2" rx="1" fill="#0D47A1"/>
+    </svg>`,
+    transfer: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect x="2" y="6" width="16" height="10" rx="3" fill="#E91E63"/>
+      <rect x="2" y="9" width="16" height="3" fill="#C2185B"/>
+      <rect x="4" y="12" width="4" height="2" rx="1" fill="#F8BBD0"/>
+      <rect x="10" y="12" width="2" height="2" rx="1" fill="#F8BBD0"/>
+      <path d="M20 10 L26 14 L20 18" stroke="#FF5722" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M26 14 L18 14" stroke="#FF5722" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+    setor: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect x="4" y="8" width="20" height="13" rx="3" fill="#4CAF50"/>
+      <circle cx="14" cy="14" r="4" fill="#81C784"/>
+      <circle cx="14" cy="14" r="2" fill="#2E7D32"/>
+      <rect x="6" y="10" width="2" height="2" rx="1" fill="#A5D6A7"/>
+      <rect x="20" y="16" width="2" height="2" rx="1" fill="#A5D6A7"/>
+      <path d="M14 4 L14 8 M12 6 L14 4 L16 6" stroke="#4CAF50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    dompet: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect x="3" y="9" width="22" height="14" rx="3" fill="#7B1FA2"/>
+      <rect x="3" y="9" width="22" height="5" rx="3" fill="#9C27B0"/>
+      <path d="M3 12 Q8 9 14 9 Q20 9 25 12" stroke="#7B1FA2" stroke-width="1"/>
+      <rect x="18" y="13" width="6" height="5" rx="2" fill="#CE93D8"/>
+      <circle cx="21" cy="15.5" r="1.5" fill="#7B1FA2"/>
+      <path d="M6 7 Q14 4 22 7" stroke="#9C27B0" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+    pulsa: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect x="8" y="3" width="12" height="22" rx="3" fill="#FF9800"/>
+      <rect x="10" y="6" width="8" height="12" rx="1" fill="#FFF9C4"/>
+      <rect x="11" y="7" width="6" height="1" rx="0.5" fill="#FF9800"/>
+      <rect x="11" y="9" width="4" height="1" rx="0.5" fill="#FFB74D"/>
+      <rect x="11" y="11" width="5" height="1" rx="0.5" fill="#FFB74D"/>
+      <circle cx="14" cy="21" r="1.2" fill="#FFF9C4"/>
+      <rect x="12" y="4.5" width="4" height="1" rx="0.5" fill="#E65100"/>
+    </svg>`,
+    ecommerce: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <path d="M4 6 L6 6 L8 16 L22 16 L24 9 L8 9" stroke="#E53935" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <rect x="7" y="8" width="17" height="9" rx="1" fill="#FFCDD2"/>
+      <rect x="9" y="10" width="3" height="5" rx="0.5" fill="#E53935"/>
+      <rect x="13" y="10" width="3" height="5" rx="0.5" fill="#E53935"/>
+      <rect x="17" y="10" width="3" height="5" rx="0.5" fill="#E53935"/>
+      <circle cx="10" cy="20" r="2" fill="#E53935"/>
+      <circle cx="20" cy="20" r="2" fill="#E53935"/>
+    </svg>`,
+    listrik: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <circle cx="14" cy="14" r="11" fill="#FDD835"/>
+      <circle cx="14" cy="14" r="8" fill="#FFEE58"/>
+      <path d="M16 5 L10 15 L14 15 L12 23 L18 13 L14 13 Z" fill="#F57F17"/>
+    </svg>`,
+    lainnya: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <circle cx="8" cy="14" r="2.5" fill="#90A4AE"/>
+      <circle cx="14" cy="14" r="2.5" fill="#90A4AE"/>
+      <circle cx="20" cy="14" r="2.5" fill="#90A4AE"/>
+    </svg>`,
+  };
+  const menuItems=[
+    {svgKey:'tarik',label:'Tarik Tunai',page:'tarik',bg:'#E3F2FD'},
+    {svgKey:'transfer',label:'Transfer',page:'transfer',bg:'#FCE4EC'},
+    {svgKey:'setor',label:'Setor Tunai',page:'setor',bg:'#E8F5E9'},
+    {svgKey:'dompet',label:'Dompet Digital',page:'dompet',bg:'#EDE7F6'},
+    {svgKey:'pulsa',label:'Pulsa/Data',page:'pulsa',bg:'#FFF3E0'},
+    {svgKey:'ecommerce',label:'E-Commerce',page:'ecommerce',bg:'#FFEBEE'},
+    {svgKey:'listrik',label:'Listrik',page:'listrik',bg:'#FFFDE7'},
+    {svgKey:'lainnya',label:'Lainnya',page:'',bg:'#ECEFF1'},
+  ];
+  const promos=[
+    {title:'Cashback 10%',sub:'Setiap Transfer',bg:'linear-gradient(135deg,#1565C0,#42A5F5)',svg:`<svg width="18" height="18" viewBox="0 0 22 22" fill="none"><rect x="2" y="6" width="14" height="9" rx="2" fill="white" transform="rotate(-8 9 10)"/><circle cx="9" cy="10.5" r="2.5" fill="#1565C0"/><path d="M16 5l4 2-2 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`},
+    {title:'Gratis Admin',sub:'Bulan Ini',bg:'linear-gradient(135deg,#22C55E,#16A34A)',svg:`<svg width="18" height="18" viewBox="0 0 22 22" fill="none"><rect x="3" y="9" width="16" height="10" rx="1.5" fill="white"/><rect x="3" y="6" width="16" height="4" rx="1" fill="white"/><path d="M11 6c0-2-2-3.5-3.5-3.5S6 4 7.5 6M11 6c0-2 2-3.5 3.5-3.5S16 4 14.5 6" stroke="white" stroke-width="1.5" fill="none"/></svg>`},
+    {title:'Poin x2',sub:'Bayar Tagihan',bg:'linear-gradient(135deg,#8B5CF6,#A78BFA)',svg:`<svg width="18" height="18" viewBox="0 0 22 22" fill="none"><path d="M11 1l3 7 7 1-5.5 5 1.5 7-6-3.5-6 3.5 1.5-7-5.5-5 7-1z" fill="white"/></svg>`},
+  ];
+  const dompetList=Object.entries(state.dompet);
+  return `<div class="page" style="padding-bottom:${state.navData?'':0}">
+    <div class="home-header">
+      <div class="home-top">
+        <div class="status-dot"></div>
+        <div class="home-brand">
+          <div class="brand-name">UNPIX</div>
+          <div class="brand-sub">Mobile</div>
+        </div>
+        <button class="notif-btn" onclick="navigate('aktivitas')">
+          <svg width="18" height="18" viewBox="0 0 22 22" fill="none"><path d="M11 2c-3.5 0-6 2.5-6 6v5l-2 2v1h16v-1l-2-2V8c0-3.5-2.5-6-6-6z" fill="white"/><path d="M9 19a2 2 0 004 0" stroke="white" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+          ${nb>0?`<div class="notif-badge" id="home-notif-badge">${nb}</div>`:`<div class="notif-badge" id="home-notif-badge" style="display:none">0</div>`}
+        </button>
+      </div>
+      <div class="saldo-section">
+        <div class="saldo-label">Saldo Rekening Utama</div>
+        <div class="saldo-row">
+          <div class="saldo-amount${state.saldoVisible?'':' hidden'}" id="saldo-display">${fmtFull(state.user.saldo)}</div>
+          <button class="eye-btn" id="eye-btn" onclick="toggleSaldo()">${state.saldoVisible?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke="white" stroke-width="1.8" fill="none"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.8" fill="none"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke="white" stroke-width="1.8" fill="none"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.8" fill="none"/><line x1="3" y1="3" x2="21" y2="21" stroke="white" stroke-width="1.8"/></svg>'}</button>
+        </div>
+        <button class="btn-rekening-lain">Rekening Lain</button>
+      </div>
+    </div>
+    <div class="menu-card">
+      <div class="menu-grid">
+        ${menuItems.map(m=>`
+          <div class="menu-item" onclick="${m.page?`navigate('${m.page}')`:''}">
+            <div class="menu-icon-wrap" style="background:${m.bg}">${menuSVGs[m.svgKey]||''}</div>
+            <div class="menu-label">${m.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="home-body">
+      <!-- PROMO -->
+      <div class="section-card">
+        <div class="promo-scroll">
+          ${promos.map(p=>`
+            <div class="promo-card" style="background:${p.bg}">
+              <div class="ptag">Promo</div>
+              <div class="ptitle"><span style="display:inline-flex;vertical-align:-3px;margin-right:4px">${p.svg}</span>${p.title}<br>${p.sub}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <!-- DOMPET DIGITAL -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Dompet Digital</div>
+          <div class="section-link" onclick="navigate('dompet')">Lihat Semua</div>
+        </div>
+        <div class="dompet-list">
+          ${dompetList.slice(0,3).map(([k,d])=>`
+            <div class="dompet-item" onclick="navigate('dompet')">
+              <div class="dompet-logo" style="background:${d.color}">${d.logo}</div>
+              <div class="dompet-info">
+                <div class="dompet-name">${d.nama}</div>
+                <div class="dompet-status ${d.connected?'connected':'disconnected'}">${d.connected?'● Terhubung':'Hubungkan'}</div>
+              </div>
+              ${d.connected?`<div class="dompet-saldo">${fmt(d.saldo)}</div>`:''}
+            </div>`).join('')}
+        </div>
+      </div>
+      <!-- CATATAN KEUANGAN -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Catatan Keuangan</div>
+          <div class="section-link" onclick="navigate('catatan')">Lihat Detail</div>
+        </div>
+        <div class="catatan-grid">
+          <div class="catatan-item">
+            <div class="catatan-item-header"><span class="arrow">↓</span><span class="catatan-item-label">Pemasukan</span></div>
+            <div class="catatan-item-amount income">${fmt(income)}</div>
+          </div>
+          <div class="catatan-item">
+            <div class="catatan-item-header"><span class="arrow" style="color:var(--danger)">↑</span><span class="catatan-item-label">Pengeluaran</span></div>
+            <div class="catatan-item-amount expense">${fmt(expense)}</div>
+          </div>
+        </div>
+        <div class="catatan-selisih">Selisih <span>${fmt(selisih)}</span></div>
+      </div>
+      <!-- TRANSAKSI TERBARU -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-title">Transaksi Terbaru</div>
+          <div class="section-link" onclick="navigate('mutasi')">Lihat Semua</div>
+        </div>
+        ${state.transaksi.slice(0,5).map(t=>`
+          <div class="trx-item" onclick="viewTrx('${t.id}')">
+            <div class="trx-icon" style="background:${t.bg}">${emojiIcon(t.icon)}</div>
+            <div class="trx-info">
+              <div class="trx-name">${t.nama}</div>
+              <div class="trx-date">${t.tgl}</div>
+            </div>
+            <div class="trx-amount ${t.type}">${t.amount>0?'+':'-'}${fmt(t.amount)}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    ${renderBottomNav('home')}
+  </div>`;
+}
+
+function toggleSaldo(){
+  state.saldoVisible=!state.saldoVisible;
+  const el=document.getElementById('saldo-display');
+  const btn=document.getElementById('eye-btn');
+  if(el) el.classList.toggle('hidden',!state.saldoVisible);
+  if(btn) btn.innerHTML=state.saldoVisible
+    ?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke="white" stroke-width="1.8" fill="none"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.8" fill="none"/></svg>'
+    :'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke="white" stroke-width="1.8" fill="none"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.8" fill="none"/><line x1="3" y1="3" x2="21" y2="21" stroke="white" stroke-width="1.8"/></svg>';
+}
+
+function viewTrx(id){
+  state.selectedTrx=state.transaksi.find(t=>t.id===id);
+  navigate('trx_detail');
+}
+
+// TRX DETAIL
+function renderTrxDetail(){
+  const t=state.selectedTrx;
+  if(!t) return renderHome();
+  return `<div class="page" style="background:#fff;min-height:100vh">
+    <div class="page-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="page-title">Detail Transaksi</div>
+    </div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div style="text-align:center;padding:30px 0 24px">
+        <div style="width:80px;height:80px;background:${t.bg};border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">${emojiIcon(t.icon)}</div>
+        <div style="font-size:24px;font-weight:800;color:${t.type==='income'?'var(--success)':'var(--danger)'}">
+          ${t.amount>0?'+':'-'}${fmt(t.amount)}
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px">${t.nama}</div>
+      </div>
+      <div class="konfirm-box">
+        <div class="konfirm-row"><div class="konfirm-key">No. Referensi</div><div class="konfirm-val" style="font-family:monospace">${t.ref}</div></div>
+        <div class="konfirm-row"><div class="konfirm-key">Kategori</div><div class="konfirm-val">${t.kat}</div></div>
+        <div class="konfirm-row"><div class="konfirm-key">Tanggal & Waktu</div><div class="konfirm-val">${t.tgl}</div></div>
+        <div class="konfirm-row"><div class="konfirm-key">Status</div><div class="konfirm-val" style="color:var(--success)">✓ BERHASIL</div></div>
+        <div class="konfirm-row"><div class="konfirm-key">Rekening</div><div class="konfirm-val">${state.user.rekening}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// TRANSFER
+function renderTransfer(){
+  const favs=[
+    {nama:'Budi S.',rek:'1234567890',bank:'BCA',color:'#1565C0'},
+    {nama:'Siti R.',rek:'0987654321',bank:'BNI',color:'#FF6B35'},
+    {nama:'Ahmad F.',rek:'1122334455',bank:'Mandiri',color:'#FFB020'},
+    {nama:'Dewi L.',rek:'5566778899',bank:'UNPIX',color:'#22C55E'},
+  ];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="page-title">Transfer</div>
+    </div>
+    <div class="page-body">
+      <div class="section-card">
+        <div class="input-group">
+          <div class="input-label">Favorit</div>
+          <div class="favorit-scroll">
+            ${favs.map(f=>`
+              <div class="favorit-item" onclick="fillTransfer('${f.rek}','${f.bank}')">
+                <div class="favorit-avatar" style="background:${f.color}">${f.nama.split(' ').map(n=>n[0]).join('')}</div>
+                <div class="favorit-name">${f.nama}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Bank Tujuan</div>
+          <select class="input-field input-select" id="tf-bank">
+            <option value="">Pilih Bank</option>
+            ${['UNPIX','BCA','BNI','BRI','Mandiri','BSI','CIMB','Permata','Danamon'].map(b=>`<option value="${b}">${b}</option>`).join('')}
+          </select>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Nomor Rekening</div>
+          <input class="input-field" id="tf-rek" type="number" placeholder="Masukkan nomor rekening"/>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Nominal</div>
+          <input class="input-field" id="tf-nominal" type="number" placeholder="0" oninput="fmtInput(this)"/>
+          <div id="tf-nominal-display" style="font-size:13px;color:var(--primary);margin-top:4px;font-weight:600"></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Catatan (Opsional)</div>
+          <input class="input-field" id="tf-catatan" placeholder="Catatan transfer..."/>
+        </div>
+        <div id="tf-error" class="error-msg"></div>
+        <button class="btn-primary" id="btn-tf-lanjut" onclick="transferLanjut()">Lanjutkan</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function fillTransfer(rek,bank){
+  document.getElementById('tf-rek').value=rek;
+  const sel=document.getElementById('tf-bank');
+  for(let i=0;i<sel.options.length;i++){if(sel.options[i].value===bank)sel.selectedIndex=i;}
+}
+
+function fmtInput(el){
+  const v=parseInt(el.value)||0;
+  const disp=document.getElementById(el.id+'-display');
+  if(disp) disp.textContent=v>0?fmtFull(v):'';
+}
+
+function transferLanjut(){
+  const bank=document.getElementById('tf-bank').value;
+  const rek=document.getElementById('tf-rek').value;
+  const nominal=parseInt(document.getElementById('tf-nominal').value)||0;
+  const catatan=document.getElementById('tf-catatan').value;
+  const err=document.getElementById('tf-error');
+  if(!bank){err.textContent='Pilih bank tujuan';return;}
+  if(!rek){err.textContent='Masukkan nomor rekening';return;}
+  if(nominal<10000){err.textContent='Nominal minimal Rp 10.000';return;}
+  if(nominal>state.user.saldo){err.textContent='Saldo tidak cukup!';return;}
+  err.textContent='';
+  const admin=bank==='UNPIX'?0:2500;
+  state.navData={bank,rek,nominal,catatan,admin,penerima:'Atas Nama '+['Budi Santoso','Siti Rahayu','Ahmad Fauzi','Dewi Lestari','Mulia S.'][Math.floor(Math.random()*5)]};
+  navigate('transfer_konfirm');
+}
+
+function renderTransferKonfirm(){
+  const d=state.navData;
+  const total=d.nominal+d.admin;
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header">
+      <button class="back-btn" onclick="navigate('transfer')">←</button>
+      <div class="page-title">Konfirmasi Transfer</div>
+    </div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card">
+        <div class="konfirm-box">
+          <div class="konfirm-row"><div class="konfirm-key">Bank Tujuan</div><div class="konfirm-val">${d.bank}</div></div>
+          <div class="konfirm-row"><div class="konfirm-key">No. Rekening</div><div class="konfirm-val" style="font-family:monospace">${d.rek}</div></div>
+          <div class="konfirm-row"><div class="konfirm-key">Nama Penerima</div><div class="konfirm-val">${d.penerima}</div></div>
+          <div class="konfirm-row"><div class="konfirm-key">Nominal</div><div class="konfirm-val">${fmtFull(d.nominal)}</div></div>
+          <div class="konfirm-row"><div class="konfirm-key">Biaya Admin</div><div class="konfirm-val">${d.admin===0?'Gratis':fmtFull(d.admin)}</div></div>
+          ${d.catatan?`<div class="konfirm-row"><div class="konfirm-key">Catatan</div><div class="konfirm-val">${d.catatan}</div></div>`:''}
+          <div class="konfirm-row" style="font-weight:700"><div class="konfirm-key" style="font-weight:700;color:var(--text)">Total Debet</div><div class="konfirm-val" style="color:var(--danger)">${fmtFull(total)}</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px;text-align:center">Saldo setelah transfer: <b style="color:var(--primary)">${fmtFull(state.user.saldo-total)}</b></div>
+        <button class="btn-primary" onclick="doTransfer()">Konfirmasi & Bayar</button>
+        <div style="height:10px"></div>
+        <button class="btn-outline" onclick="navigate('transfer')">Ubah</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function doTransfer(){
+  const d=state.navData;
+  showPin('Konfirmasi Transfer','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'💸',bg:'#FCE4EC',nama:`Transfer ke ${d.penerima} (${d.bank})`,kat:'Transfer Keluar',amount:-(d.nominal+d.admin),type:'expense'});
+      navigate('transfer_sukses');
+    }
+  });
+}
+
+function renderTransferSukses(){
+  const d=state.navData;
+  return `<div class="page success-page">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Transfer Berhasil!</div>
+    <div class="success-sub">Dana telah terkirim ke ${d.penerima}</div>
+    <div class="detail-box">
+      <div class="detail-row"><div class="detail-key">No. Referensi</div><div class="detail-val" style="font-family:monospace;font-size:11px">${genRef()}</div></div>
+      <div class="detail-row"><div class="detail-key">Bank Tujuan</div><div class="detail-val">${d.bank}</div></div>
+      <div class="detail-row"><div class="detail-key">Penerima</div><div class="detail-val">${d.penerima}</div></div>
+      <div class="detail-row"><div class="detail-key">Jumlah</div><div class="detail-val" style="color:var(--danger)">-${fmtFull(d.nominal)}</div></div>
+      <div class="detail-row"><div class="detail-key">Saldo Sekarang</div><div class="detail-val green">${fmtFull(state.user.saldo)}</div></div>
+    </div>
+    <button class="btn-primary" onclick="navigate('home')">Selesai</button>
+    <div style="height:10px"></div>
+    <button class="btn-outline" onclick="shareReceipt()">📤 Bagikan Bukti</button>
+  </div>`;
+}
+
+function shareReceipt(){alert('Fitur bagikan bukti akan hadir segera!');}
+
+// SETOR TUNAI
+function renderSetor(){
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="page-title">Setor Tunai / Topup</div>
+    </div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card">
+        <div class="input-group">
+          <div class="input-label">Metode</div>
+          <select class="input-field input-select" id="st-metode">
+            <option>Setoran ATM</option>
+            <option>Transfer Masuk</option>
+            <option>Kode Voucher</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Nominal Setor</div>
+          <input class="input-field" id="st-nominal" type="number" placeholder="0" oninput="fmtInput(this)"/>
+          <div id="st-nominal-display" style="font-size:13px;color:var(--primary);margin-top:4px;font-weight:600"></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Bank / Sumber Dana</div>
+          <select class="input-field input-select" id="st-bank">
+            ${['BCA','BNI','BRI','Mandiri','BSI','Tunai ATM'].map(b=>`<option>${b}</option>`).join('')}
+          </select>
+        </div>
+        <div id="st-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="doSetor()">Konfirmasi Setor</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function doSetor(){
+  const nominal=parseInt(document.getElementById('st-nominal').value)||0;
+  const err=document.getElementById('st-error');
+  if(nominal<50000){err.textContent='Minimal setor Rp 50.000';return;}
+  err.textContent='';
+  showPin('Konfirmasi Setor','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'💵',bg:'#E8F5E9',nama:'Setor Tunai / Topup',kat:'Topup',amount:nominal,type:'income'});
+      renderSuccessPage('Setor Berhasil!',`+${fmtFull(nominal)} berhasil ditambahkan ke saldo kamu`,'home');
+    }
+  });
+}
+
+function renderSuccessPage(title,sub,dest){
+  const c=document.getElementById('page-container');
+  c.innerHTML=`<div class="page success-page">
+    <div class="success-icon">✓</div>
+    <div class="success-title">${title}</div>
+    <div class="success-sub">${sub}</div>
+    <div class="detail-box">
+      <div class="detail-row"><div class="detail-key">No. Referensi</div><div class="detail-val" style="font-family:monospace;font-size:11px">${genRef()}</div></div>
+      <div class="detail-row"><div class="detail-key">Saldo Sekarang</div><div class="detail-val green">${fmtFull(state.user.saldo)}</div></div>
+      <div class="detail-row"><div class="detail-key">Waktu</div><div class="detail-val">${now()}</div></div>
+    </div>
+    <button class="btn-primary" onclick="navigate('${dest}')">Selesai</button>
+  </div>`;
+}
+
+// TARIK TUNAI
+function renderTarik(){
+  const nominals=[100000,200000,500000,1000000,2000000];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="page-title">Tarik Tunai</div>
+    </div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card">
+        <div class="input-group">
+          <div class="input-label">Pilih Nominal</div>
+          <div class="nominal-grid" id="tarik-grid">
+            ${nominals.map(n=>`<button class="nominal-btn" onclick="selectNominal('tarik',${n},this)">${fmt(n)}</button>`).join('')}
+            <button class="nominal-btn" onclick="selectNominal('tarik',0,this)" style="font-size:11px">Lainnya...</button>
+          </div>
+        </div>
+        <div class="input-group" id="tarik-custom-wrap" style="display:none">
+          <div class="input-label">Nominal Custom</div>
+          <input class="input-field" id="tarik-custom" type="number" placeholder="Masukkan nominal" oninput="fmtInput(this)"/>
+          <div id="tarik-custom-display" style="font-size:13px;color:var(--primary);margin-top:4px;font-weight:600"></div>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Metode</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="nominal-btn ${state.tarikMetode==='qr'?'selected':''}" onclick="setTarikMetode('qr')" id="tm-qr">📱 Tanpa Kartu</div>
+            <div class="nominal-btn ${state.tarikMetode==='atm'?'selected':''}" onclick="setTarikMetode('atm')" id="tm-atm">🏧 ATM UNPIX</div>
+          </div>
+        </div>
+        <div id="tarik-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="doTarik()">Lanjutkan</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+state.tarikNominal=0; state.tarikMetode='qr';
+
+function selectNominal(type,n,el){
+  if(type==='tarik'){
+    state.tarikNominal=n;
+    document.querySelectorAll('#tarik-grid .nominal-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('tarik-custom-wrap').style.display=n===0?'block':'none';
+  }
+}
+
+function setTarikMetode(m){
+  state.tarikMetode=m;
+  document.getElementById('tm-qr').classList.toggle('selected',m==='qr');
+  document.getElementById('tm-atm').classList.toggle('selected',m==='atm');
+}
+
+function doTarik(){
+  const err=document.getElementById('tarik-error');
+  let nom=state.tarikNominal;
+  if(nom===0) nom=parseInt(document.getElementById('tarik-custom').value)||0;
+  if(nom<50000){err.textContent='Minimal tarik Rp 50.000';return;}
+  if(nom>state.user.saldo){err.textContent='Saldo tidak cukup!';return;}
+  err.textContent='';
+  state.navData={nominal:nom,metode:state.tarikMetode};
+  showPin('Konfirmasi Tarik Tunai','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'🏧',bg:'#E3F2FD',nama:'Tarik Tunai - '+(state.tarikMetode==='qr'?'Tanpa Kartu':'ATM UNPIX'),kat:'Tarik Tunai',amount:-nom,type:'expense'});
+      navigate('tarik_otp');
+    }
+  });
+}
+
+function renderTarikOTP(){
+  const d=state.navData;
+  const otp=genOTP();
+  if(d.metode==='atm'){
+    return `<div class="page" style="background:var(--bg);min-height:100vh">
+      <div class="page-header"><button class="back-btn" onclick="navigate('tarik')">←</button><div class="page-title">Instruksi ATM</div></div>
+      <div class="page-body" style="padding-bottom:30px">
+        <div class="section-card">
+          <div style="font-size:15px;font-weight:700;margin-bottom:16px">Langkah-langkah Tarik Tunai ATM:</div>
+          ${['Pergi ke ATM UNPIX terdekat','Masukkan kartu debit UNPIX kamu','Pilih menu "Tarik Tunai"','Masukkan PIN ATM','Masukkan nominal: '+fmt(d.nominal),'Ambil uang dan struk'].map((s,i)=>`
+            <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+              <div style="width:28px;height:28px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;flex-shrink:0">${i+1}</div>
+              <div style="font-size:14px;padding-top:4px">${s}</div>
+            </div>`).join('')}
+          <div style="height:16px"></div>
+          <button class="btn-primary" onclick="navigate('home')">Selesai</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  let sisa=300;
+  setTimeout(()=>{
+    const el=document.getElementById('tarik-countdown');
+    if(!el) return;
+    const t=setInterval(()=>{
+      sisa--;
+      const m=Math.floor(sisa/60).toString().padStart(2,'0');
+      const s=(sisa%60).toString().padStart(2,'0');
+      const e=document.getElementById('tarik-countdown');
+      if(e) e.textContent=`${m}:${s}`;
+      else clearInterval(t);
+      if(sisa<=0){clearInterval(t);if(e)e.textContent='EXPIRED';}
+    },1000);
+  },100);
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="navigate('home')">←</button><div class="page-title">Kode Tarik Tunai</div></div>
+    <div class="page-body" style="padding-bottom:30px;text-align:center">
+      <div class="section-card">
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px">Nominal</div>
+        <div style="font-size:24px;font-weight:800;color:var(--primary);margin-bottom:20px">${fmtFull(d.nominal)}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">Kode OTP</div>
+        <div class="otp-box">${otp}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">QR Code</div>
+        <svg width="160" height="160" viewBox="0 0 160 160" style="margin:0 auto 16px;display:block;border-radius:12px;border:2px solid var(--border);padding:8px">
+          <rect width="160" height="160" fill="white"/>
+          ${generateQRBlocks()}
+        </svg>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">Berlaku selama</div>
+        <div class="countdown" id="tarik-countdown">05:00</div>
+        <div style="font-size:12px;color:var(--danger);margin:8px 0 20px">Tunjukkan kode ini ke mesin ATM tanpa kartu</div>
+        <button class="btn-primary" onclick="navigate('home')">Selesai</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function generateQRBlocks(){
+  const size=10;const cell=12;
+  let svg='';
+  // fixed corners
+  const corners=[[0,0],[0,7],[7,0]];
+  for(const [r,c] of corners){
+    svg+=`<rect x="${c*cell+8}" y="${r*cell+8}" width="${3*cell}" height="${3*cell}" rx="2" fill="black"/>`;
+    svg+=`<rect x="${c*cell+8+cell}" y="${r*cell+8+cell}" width="${cell}" height="${cell}" fill="white"/>`;
+  }
+  // random data
+  for(let r=0;r<size;r++){
+    for(let c=0;c<size;c++){
+      if((r<4&&c<4)||(r<4&&c>6)||(r>6&&c<4)) continue;
+      if(Math.random()>0.5) svg+=`<rect x="${c*cell+8}" y="${r*cell+8}" width="${cell-1}" height="${cell-1}" fill="black"/>`;
+    }
+  }
+  return svg;
+}
+
+// PULSA
+function renderPulsa(){
+  const activeTab=state.selectedTab.pulsa||'pulsa';
+  const nominalPulsa=[5000,10000,20000,25000,50000,100000];
+  const paketData=[
+    {nama:'Starter 1GB',kuota:'1 GB',masa:'7 hari',harga:15000},
+    {nama:'Reguler 5GB',kuota:'5 GB',masa:'30 hari',harga:55000},
+    {nama:'Hemat 10GB',kuota:'10 GB',masa:'30 hari',harga:85000},
+    {nama:'Unlimited',kuota:'∞',masa:'30 hari',harga:150000},
+  ];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="goBack()">←</button><div class="page-title">Pulsa & Data</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card">
+        <div class="tab-bar">
+          <button class="tab-btn ${activeTab==='pulsa'?'active':''}" onclick="setPulsaTab('pulsa')">Pulsa</button>
+          <button class="tab-btn ${activeTab==='data'?'active':''}" onclick="setPulsaTab('data')">Paket Data</button>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Nomor HP</div>
+          <input class="input-field" id="pulsa-hp" type="tel" placeholder="08xx-xxxx-xxxx"/>
+        </div>
+        ${activeTab==='pulsa'?`
+          <div class="input-label" style="margin-bottom:10px">Pilih Nominal</div>
+          <div class="nominal-grid">
+            ${nominalPulsa.map(n=>`<button class="nominal-btn" onclick="buyPulsa(${n})">${fmt(n)}</button>`).join('')}
+          </div>
+        `:`
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${paketData.map(p=>`
+              <div class="trx-item" style="background:#F8F9FF;border-radius:12px;padding:12px;cursor:pointer" onclick="buyData(${p.harga},'${p.nama}')">
+                <div class="trx-icon" style="background:#EDE7F6">${emojiIcon('📡')}</div>
+                <div class="trx-info">
+                  <div class="trx-name">${p.nama}</div>
+                  <div class="trx-date">${p.kuota} · ${p.masa}</div>
+                </div>
+                <div style="font-size:14px;font-weight:700;color:var(--primary)">${fmt(p.harga)}</div>
+              </div>`).join('')}
+          </div>
+        `}
+        <div id="pulsa-error" class="error-msg" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setPulsaTab(t){
+  state.selectedTab.pulsa=t;
+  navigate('pulsa');
+}
+
+function buyPulsa(n){
+  const hp=document.getElementById('pulsa-hp').value;
+  const err=document.getElementById('pulsa-error');
+  if(!hp||hp.length<10){err.textContent='Masukkan nomor HP yang valid';return;}
+  if(n>state.user.saldo){err.textContent='Saldo tidak cukup!';return;}
+  err.textContent='';
+  state.navData={nominal:n,hp,tipe:'Pulsa'};
+  showPin('Konfirmasi Beli Pulsa','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'📱',bg:'#FFF3E0',nama:`Pulsa ${fmt(n)} - ${hp}`,kat:'Pulsa',amount:-n,type:'expense'});
+      renderSuccessPage('Pulsa Berhasil!',`Pulsa ${fmt(n)} terkirim ke ${hp}`,'home');
+    }
+  });
+}
+
+function buyData(n,nama){
+  const hp=document.getElementById('pulsa-hp').value;
+  const err=document.getElementById('pulsa-error');
+  if(!hp||hp.length<10){err.textContent='Masukkan nomor HP yang valid';return;}
+  if(n>state.user.saldo){err.textContent='Saldo tidak cukup!';return;}
+  err.textContent='';
+  showPin('Konfirmasi Paket Data','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'📡',bg:'#EDE7F6',nama:`${nama} - ${hp}`,kat:'Paket Data',amount:-n,type:'expense'});
+      renderSuccessPage('Paket Data Berhasil!',`${nama} aktif untuk ${hp}`,'home');
+    }
+  });
+}
+
+// LISTRIK
+function renderListrik(){
+  const nominalPLN=[20000,50000,100000,200000,500000];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="goBack()">←</button><div class="page-title">Listrik PLN</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card">
+        <div class="input-group">
+          <div class="input-label">Nomor Meter / ID Pelanggan</div>
+          <div style="display:flex;gap:8px">
+            <input class="input-field" id="pln-id" placeholder="Masukkan ID pelanggan" style="flex:1"/>
+            <button class="btn-primary" style="width:80px;padding:0" onclick="cekPLN()">Cek</button>
+          </div>
+        </div>
+        <div id="pln-info" style="display:none;background:#F8F9FF;border-radius:12px;padding:14px;margin-bottom:16px">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Data Pelanggan</div>
+          <div class="konfirm-row"><div class="konfirm-key">Nama</div><div class="konfirm-val">${state.user.nama}</div></div>
+          <div class="konfirm-row"><div class="konfirm-key">Tarif</div><div class="konfirm-val">R1/900VA</div></div>
+          <div class="konfirm-row"><div class="konfirm-key">Status</div><div class="konfirm-val" style="color:var(--success)">Aktif</div></div>
+        </div>
+        <div id="pln-nominal-section" style="display:none">
+          <div class="input-label" style="margin-bottom:10px">Pilih Nominal Token</div>
+          <div class="nominal-grid">
+            ${nominalPLN.map(n=>`<button class="nominal-btn" onclick="buyListrik(${n})">${fmt(n)}</button>`).join('')}
+          </div>
+        </div>
+        <div id="pln-token" style="display:none;text-align:center;padding:16px">
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:6px">Token Listrik kamu</div>
+          <div class="otp-box" id="pln-token-val"></div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:8px">Masukkan token ini pada meteran listrik kamu</div>
+        </div>
+        <div id="pln-error" class="error-msg"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function cekPLN(){
+  const id=document.getElementById('pln-id').value;
+  if(!id){document.getElementById('pln-error').textContent='Masukkan ID pelanggan';return;}
+  document.getElementById('pln-error').textContent='';
+  document.getElementById('pln-info').style.display='block';
+  document.getElementById('pln-nominal-section').style.display='block';
+}
+
+function buyListrik(n){
+  if(n>state.user.saldo){document.getElementById('pln-error').textContent='Saldo tidak cukup!';return;}
+  showPin('Konfirmasi Beli Token','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      const token=Array.from({length:4},()=>Math.floor(1000+Math.random()*9000)).join('-');
+      addTrx({icon:'⚡',bg:'#FFF9C4',nama:`Token Listrik PLN ${fmt(n)}`,kat:'Utilitas',amount:-n,type:'expense'});
+      document.getElementById('pln-token').style.display='block';
+      document.getElementById('pln-token-val').textContent=token;
+      document.getElementById('pln-nominal-section').style.display='none';
+    }
+  });
+}
+
+// E-COMMERCE
+function renderEcommerce(){
+  const shops=['Shopee','Tokopedia','Lazada','Blibli'];
+  const active=state.selectedTab.ecommerce||'Shopee';
+  const nominals=[50000,100000,200000,500000,1000000];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="goBack()">←</button><div class="page-title">E-Commerce</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card">
+        <div class="chip-row">
+          ${shops.map(s=>`<div class="chip ${active===s?'active':''}" onclick="setEcomTab('${s}')">${s}</div>`).join('')}
+        </div>
+        <div class="input-group">
+          <div class="input-label">Username / ID ${active}</div>
+          <input class="input-field" id="ecom-id" placeholder="Masukkan username..."/>
+        </div>
+        <div class="input-label" style="margin-bottom:10px">Pilih Nominal Topup</div>
+        <div class="nominal-grid">
+          ${nominals.map(n=>`<button class="nominal-btn" onclick="buyEcom(${n},'${active}')">${fmt(n)}</button>`).join('')}
+        </div>
+        <div id="ecom-error" class="error-msg" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setEcomTab(t){
+  state.selectedTab.ecommerce=t;
+  navigate('ecommerce');
+}
+
+function buyEcom(n,platform){
+  const id=document.getElementById('ecom-id').value;
+  const err=document.getElementById('ecom-error');
+  if(!id){err.textContent='Masukkan username/ID';return;}
+  if(n>state.user.saldo){err.textContent='Saldo tidak cukup!';return;}
+  err.textContent='';
+  showPin(`Topup ${platform}`,'Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'🛒',bg:'#FCE4EC',nama:`Topup ${platform} - ${id}`,kat:'E-Commerce',amount:-n,type:'expense'});
+      renderSuccessPage(`Topup ${platform} Berhasil!`,`${fmt(n)} terkirim ke akun ${id}`,'home');
+    }
+  });
+}
+
+// DOMPET DIGITAL
+function renderDompet(){
+  const list=Object.entries(state.dompet);
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="goBack()">←</button><div class="page-title">Dompet Digital</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      ${list.map(([k,d])=>`
+        <div class="section-card" style="margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:${d.connected?'14px':'0'}">
+            <div class="dompet-logo" style="background:${d.color};width:48px;height:48px;border-radius:14px;font-size:20px">${d.logo}</div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700">${d.nama}</div>
+              <div class="dompet-status ${d.connected?'connected':'disconnected'}" style="font-size:12px">${d.connected?'● Terhubung':'Belum Terhubung'}</div>
+            </div>
+            ${d.connected?`<div style="font-size:15px;font-weight:700;color:var(--primary)">${fmt(d.saldo)}</div>`:`<button class="btn-primary" style="width:auto;padding:8px 16px;font-size:12px" onclick="hubungkanDompet('${k}')">Hubungkan</button>`}
+          </div>
+          ${d.connected?`
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="btn-primary" style="padding:10px;font-size:12px" onclick="topupDompet('${k}')">⬆ Topup</button>
+              <button class="btn-outline" style="padding:10px;font-size:12px" onclick="tarikDompet('${k}')">⬇ Tarik</button>
+            </div>`:''}
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function hubungkanDompet(k){
+  state.dompet[k].connected=true;
+  state.dompet[k].saldo=0;
+  navigate('dompet');
+}
+
+function topupDompet(k){
+  const d=state.dompet[k];
+  const nom=parseInt(prompt(`Topup ${d.nama}? Masukkan nominal:`,'100000'))||0;
+  if(nom<=0) return;
+  if(nom>state.user.saldo){alert('Saldo tidak cukup!');return;}
+  showPin('Konfirmasi Topup Dompet','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'💚',bg:'#E8F5E9',nama:`Topup ${d.nama}`,kat:'Dompet Digital',amount:-nom,type:'expense'});
+      state.dompet[k].saldo+=nom;
+      navigate('dompet');
+    }
+  });
+}
+
+function tarikDompet(k){
+  const d=state.dompet[k];
+  if(d.saldo<=0){alert('Saldo dompet kosong!');return;}
+  showPin('Konfirmasi Tarik Dompet','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'💚',bg:'#E8F5E9',nama:`Tarik dari ${d.nama}`,kat:'Dompet Digital',amount:d.saldo,type:'income'});
+      state.dompet[k].saldo=0;
+      navigate('dompet');
+    }
+  });
+}
+
+// MUTASI
+function renderMutasi(){
+  let list=state.transaksi;
+  if(state.filterMutasi==='masuk') list=list.filter(t=>t.type==='income');
+  if(state.filterMutasi==='keluar') list=list.filter(t=>t.type==='expense');
+  const total=list.reduce((s,t)=>s+(t.type==='income'?t.amount:0),0);
+  const keluar=list.reduce((s,t)=>s+(t.type==='expense'?Math.abs(t.amount):0),0);
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="navigate('home')">←</button><div class="page-title">Mutasi Rekening</div></div>
+    <div class="page-body" style="padding-bottom:80px">
+      <div class="summary-card" style="margin-bottom:14px">
+        <div class="summary-item"><div class="summary-label">↓ Total Masuk</div><div class="summary-amount income">${fmt(total)}</div></div>
+        <div class="summary-item"><div class="summary-label">↑ Total Keluar</div><div class="summary-amount expense">${fmt(keluar)}</div></div>
+      </div>
+      <div class="chip-row">
+        <div class="chip ${state.filterMutasi==='semua'?'active':''}" onclick="setFilterMutasi('semua')">Semua</div>
+        <div class="chip ${state.filterMutasi==='masuk'?'active':''}" onclick="setFilterMutasi('masuk')">Masuk</div>
+        <div class="chip ${state.filterMutasi==='keluar'?'active':''}" onclick="setFilterMutasi('keluar')">Keluar</div>
+      </div>
+      <div class="section-card">
+        ${list.length===0?`<div class="empty-state"><div class="empty-icon"><svg width="40" height="40" viewBox="0 0 22 22" fill="none"><rect x="3" y="3" width="16" height="16" rx="3" stroke="#B0BEC5" stroke-width="2" fill="none"/><rect x="6" y="7" width="10" height="1.5" rx="0.75" fill="#B0BEC5"/><rect x="6" y="10.5" width="7" height="1.5" rx="0.75" fill="#B0BEC5"/><rect x="6" y="14" width="8" height="1.5" rx="0.75" fill="#B0BEC5"/></svg></div><div class="empty-text">Tidak ada transaksi</div></div>`:''}
+        ${list.map(t=>`
+          <div class="trx-item" onclick="viewTrx('${t.id}')">
+            <div class="trx-icon" style="background:${t.bg}">${emojiIcon(t.icon)}</div>
+            <div class="trx-info">
+              <div class="trx-name">${t.nama}</div>
+              <div class="trx-date">${t.tgl}</div>
+            </div>
+            <div class="trx-amount ${t.type}">${t.amount>0?'+':'-'}${fmt(t.amount)}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    ${renderBottomNav('mutasi')}
+  </div>`;
+}
+
+function setFilterMutasi(f){
+  state.filterMutasi=f;
+  navigate('mutasi');
+}
+
+// QR
+function renderQR(){
+  const activeTab=state.selectedTab.qr||'scan';
+  return `<div class="page" style="background:#111;min-height:100vh">
+    <div style="display:flex;align-items:center;gap:14px;padding:52px 20px 16px;background:rgba(0,0,0,0.5)">
+      <button class="back-btn" onclick="navigate('home')">←</button>
+      <div class="page-title">QR Payment</div>
+    </div>
+    <div style="padding:0 16px 16px">
+      <div class="tab-bar" style="background:rgba(255,255,255,0.1)">
+        <button class="tab-btn ${activeTab==='scan'?'active':''}" style="${activeTab!=='scan'?'color:#999':''}" onclick="setQRTab('scan')">📷 Scan QR</button>
+        <button class="tab-btn ${activeTab==='myqr'?'active':''}" style="${activeTab!=='myqr'?'color:#999':''}" onclick="setQRTab('myqr')">🪪 QR Saya</button>
+      </div>
+    </div>
+    ${activeTab==='scan'?`
+      <div style="padding:0 20px 20px">
+        <div style="background:rgba(255,255,255,0.05);border-radius:20px;overflow:hidden">
+          <div class="qr-area" style="height:250px;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center">
+            <div class="qr-frame">
+              <div class="qr-corner tl"></div>
+              <div class="qr-corner tr"></div>
+              <div class="qr-corner bl"></div>
+              <div class="qr-corner br"></div>
+              <div class="qr-scan-line"></div>
+            </div>
+          </div>
+          <div class="qr-info">Arahkan kamera ke QR Code merchant</div>
+        </div>
+        <button class="btn-primary" style="margin-top:16px" onclick="simulasiScan()">🎲 Simulasi Scan QR</button>
+      </div>
+    `:`
+      <div style="padding:0 20px 20px;text-align:center">
+        <div style="background:#fff;border-radius:20px;padding:24px;margin-bottom:16px">
+          <svg width="180" height="180" viewBox="0 0 180 180" style="margin:0 auto 16px;display:block">${generateQRBlocks()}</svg>
+          <div style="font-size:16px;font-weight:700;color:var(--text)">${state.user.nama}</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Rek: ${state.user.rekening}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px">UNPIX Mobile</div>
+        </div>
+        <button class="btn-primary" onclick="alert('QR disimpan ke galeri!')">💾 Simpan QR</button>
+      </div>
+    `}
+    <div style="padding-bottom:80px"></div>
+    ${renderBottomNav('qr')}
+  </div>`;
+}
+
+function setQRTab(t){
+  state.selectedTab.qr=t;
+  navigate('qr');
+}
+
+function simulasiScan(){
+  const merchant='Warung Bu Siti';
+  const nom=parseInt(prompt(`Bayar ke "${merchant}"\nMasukkan nominal:`,'25000'))||0;
+  if(nom<=0) return;
+  if(nom>state.user.saldo){alert('Saldo tidak cukup!');return;}
+  showPin('Konfirmasi Pembayaran','Masukkan PIN untuk melanjutkan',(ok)=>{
+    if(ok){
+      addTrx({icon:'🏪',bg:'#FFF3E0',nama:`Bayar ${merchant}`,kat:'QR Payment',amount:-nom,type:'expense'});
+      renderSuccessPage('Pembayaran Berhasil!',`${fmtFull(nom)} dibayar ke ${merchant}`,'home');
+    }
+  });
+}
+
+// AKTIVITAS
+function renderAktivitas(){
+  let list=state.notifikasi;
+  const f=state.filterNotif||'semua';
+  if(f!=='semua') list=list.filter(n=>n.cat===f);
+  const unread=state.notifikasi.filter(n=>!n.read).length;
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header">
+      <button class="back-btn" onclick="navigate('home')">←</button>
+      <div class="page-title">Aktivitas</div>
+      ${unread>0?`<button onclick="readAll()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:11px;cursor:pointer;margin-left:auto">Baca Semua</button>`:''}
+    </div>
+    <div class="page-body" style="padding-bottom:80px">
+      <div class="chip-row">
+        ${['semua','transaksi','promo','sistem'].map(c=>`<div class="chip ${f===c?'active':''}" onclick="setFilterNotif('${c}')">${c.charAt(0).toUpperCase()+c.slice(1)}</div>`).join('')}
+      </div>
+      <div style="background:#fff;border-radius:var(--radius);box-shadow:0 1px 8px rgba(0,0,0,0.06);overflow:hidden">
+        ${list.length===0?`<div class="empty-state"><div class="empty-icon"><svg width="40" height="40" viewBox="0 0 22 22" fill="none"><path d="M11 2c-3.5 0-6 2.5-6 6v5l-2 2v1h16v-1l-2-2V8c0-3.5-2.5-6-6-6z" fill="#B0BEC5"/><path d="M9 19a2 2 0 004 0" stroke="#B0BEC5" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg></div><div class="empty-text">Tidak ada notifikasi</div></div>`:''}
+        ${list.map(n=>`
+          <div class="notif-item ${n.read?'':'unread'}" onclick="readNotif('${n.id}')">
+            <div class="notif-icon" style="background:${n.bg}">${emojiIcon(n.icon)}</div>
+            <div class="notif-info">
+              <div class="notif-title">${n.title}${!n.read?'<span style="display:inline-block;width:6px;height:6px;background:var(--primary);border-radius:50%;margin-left:6px;vertical-align:middle"></span>':''}</div>
+              <div class="notif-desc">${n.desc}</div>
+              <div class="notif-time">${n.time}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+    ${renderBottomNav('aktivitas')}
+  </div>`;
+}
+
+function setFilterNotif(f){
+  state.filterNotif=f;
+  navigate('aktivitas');
+}
+
+function readNotif(id){
+  const n=state.notifikasi.find(x=>x.id===id);
+  if(n&&!n.read){
+    n.read=true;
+    state.notifCount=Math.max(0,state.notifCount-1);
+  }
+  navigate('aktivitas');
+}
+
+function readAll(){
+  state.notifikasi.forEach(n=>n.read=true);
+  state.notifCount=0;
+  navigate('aktivitas');
+}
+
+// AKUN
+function renderAkun(){
+  const menus=[
+    {icon:'👤',bg:'#E3F2FD',title:'Data Diri',sub:'Kelola informasi pribadi'},
+    {icon:'🔒',bg:'#FCE4EC',title:'Keamanan & PIN',sub:'Ubah PIN dan keamanan',page:'pin_settings'},
+    {icon:'🔔',bg:'#FFF3E0',title:'Notifikasi',sub:'Atur preferensi notifikasi'},
+    {icon:'🎁',bg:'#E8F5E9',title:'Reward & Poin',sub:`${state.user.poin.toLocaleString('id-ID')} poin tersedia`,page:'reward'},
+    {icon:'❓',bg:'#EDE7F6',title:'FAQ & Bantuan',sub:'Pertanyaan umum',page:'faq'},
+    {icon:'📞',bg:'#E3F2FD',title:'Hubungi CS',sub:'Layanan 24 jam'},
+    {icon:'⚙️',bg:'#F0F4FF',title:'Pengaturan',sub:'Bahasa, tema, dll'},
+    {icon:'🚪',bg:'#FCE4EC',title:'Keluar',sub:'Logout dari akun',danger:true,page:'logout'},
+  ];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="profile-header">
+      <div class="avatar">MN</div>
+      <div class="profile-name">${state.user.nama}</div>
+      <div class="profile-rek">${state.user.rekening}</div>
+      <div class="profile-badge">⭐ ${state.user.tier}</div>
+    </div>
+    <div class="page-body" style="padding-top:16px;padding-bottom:80px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div class="section-card" style="text-align:center;margin-bottom:0">
+          <div style="font-size:22px;font-weight:800;color:var(--primary)">${state.user.poin.toLocaleString('id-ID')}</div>
+          <div style="font-size:11px;color:var(--text-muted)">Poin Reward</div>
+        </div>
+        <div class="section-card" style="text-align:center;margin-bottom:0">
+          <div style="font-size:22px;font-weight:800;color:var(--success)">${state.transaksi.length}</div>
+          <div style="font-size:11px;color:var(--text-muted)">Total Transaksi</div>
+        </div>
+      </div>
+      <div class="menu-list">
+        ${menus.map(m=>`
+          <div class="menu-row" onclick="${m.page==='logout'?'doLogout()':m.page?`navigate('${m.page}')`:''}">
+            <div class="menu-row-icon" style="background:${m.bg}">${emojiIcon(m.icon)}</div>
+            <div class="menu-row-text">
+              <div class="menu-row-title" style="${m.danger?'color:var(--danger)':''}">${m.title}</div>
+              <div class="menu-row-sub">${m.sub}</div>
+            </div>
+            <div class="menu-row-right">›</div>
+          </div>`).join('')}
+      </div>
+      <div style="text-align:center;margin-top:20px;font-size:11px;color:var(--text-muted)">UNPIX Mobile v1.0.0</div>
+    </div>
+    ${renderBottomNav('akun')}
+  </div>`;
+}
+
+function doLogout(){
+  if(confirm('Yakin ingin keluar dari akun?')){
+    navigate('login');
+  }
+}
+
+// PIN SETTINGS
+function renderPinSettings(){
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="navigate('akun')">←</button><div class="page-title">Keamanan & PIN</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card">
+        <div class="toggle-wrap">
+          <div><div class="toggle-label">Fingerprint / Biometrik</div><div class="toggle-sub">Login dengan sidik jari</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-wrap">
+          <div><div class="toggle-label">Notifikasi Transaksi</div><div class="toggle-sub">Dapat notif setiap transaksi</div></div>
+          <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+        </div>
+        <div class="toggle-wrap">
+          <div><div class="toggle-label">Login Otomatis</div><div class="toggle-sub">Tidak perlu PIN setiap buka app</div></div>
+          <div class="toggle" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+      <div class="section-card" style="margin-top:14px">
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px">Ganti PIN</div>
+        <div class="input-group">
+          <div class="input-label">PIN Lama</div>
+          <input class="input-field" id="pin-old" type="password" maxlength="6" placeholder="••••••"/>
+        </div>
+        <div class="input-group">
+          <div class="input-label">PIN Baru</div>
+          <input class="input-field" id="pin-new" type="password" maxlength="6" placeholder="••••••"/>
+        </div>
+        <div class="input-group">
+          <div class="input-label">Konfirmasi PIN Baru</div>
+          <input class="input-field" id="pin-confirm" type="password" maxlength="6" placeholder="••••••"/>
+        </div>
+        <div id="pin-change-error" class="error-msg"></div>
+        <button class="btn-primary" onclick="gantiPIN()">Ganti PIN</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function gantiPIN(){
+  const old=document.getElementById('pin-old').value;
+  const nw=document.getElementById('pin-new').value;
+  const conf=document.getElementById('pin-confirm').value;
+  const err=document.getElementById('pin-change-error');
+  if(old!==state.user.pin){err.textContent='PIN lama salah!';return;}
+  if(nw.length!==6){err.textContent='PIN baru harus 6 digit';return;}
+  if(nw!==conf){err.textContent='Konfirmasi PIN tidak cocok';return;}
+  state.user.pin=nw;
+  err.style.color='var(--success)';
+  err.textContent='✓ PIN berhasil diganti!';
+}
+
+// REWARD
+function renderReward(){
+  const rewards=[
+    {icon:'☕',title:'Voucher Kopi',sub:'Kopi gratis di Kopi Kenangan',poin:500,color:'#795548'},
+    {icon:'🎬',title:'Tiket Bioskop',sub:'1 tiket regular CGV',poin:1500,color:'#E91E63'},
+    {icon:'🛒',title:'Voucher Shopee',sub:'Diskon Rp 50.000',poin:1000,color:'#FF5722'},
+    {icon:'✈️',title:'Miles Garuda',sub:'1.000 miles penerbangan',poin:2000,color:'#1565C0'},
+    {icon:'⚡',title:'Token Listrik',sub:'Token PLN Rp 50.000',poin:800,color:'#FF9800'},
+  ];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="navigate('akun')">←</button><div class="page-title">Reward & Poin</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="section-card" style="text-align:center;background:var(--primary-grad);color:#fff;margin-bottom:14px">
+        <div style="font-size:36px;font-weight:800">${state.user.poin.toLocaleString('id-ID')}</div>
+        <div style="font-size:13px;opacity:0.85">Poin Reward kamu</div>
+      </div>
+      ${rewards.map(r=>`
+        <div class="section-card" style="margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:48px;height:48px;border-radius:14px;background:${r.color}22;color:${r.color};display:flex;align-items:center;justify-content:center">${emojiIcon(r.icon)}</div>
+            <div style="flex:1">
+              <div style="font-size:14px;font-weight:700">${r.title}</div>
+              <div style="font-size:12px;color:var(--text-muted)">${r.sub}</div>
+            </div>
+            <button onclick="tukarPoin(${r.poin},'${r.title}')" class="btn-primary" style="width:auto;padding:8px 14px;font-size:11px;white-space:nowrap">${r.poin} Poin</button>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function tukarPoin(poin,nama){
+  if(state.user.poin<poin){alert('Poin tidak cukup!');return;}
+  if(confirm(`Tukar ${poin} poin dengan "${nama}"?`)){
+    state.user.poin-=poin;
+    alert(`✓ Berhasil! ${nama} akan segera dikirim.`);
+    navigate('reward');
+  }
+}
+
+// FAQ
+function renderFAQ(){
+  const faqs=[
+    {q:'Bagaimana cara transfer uang?',a:'Buka menu Transfer, masukkan rekening tujuan dan nominal, lalu konfirmasi dengan PIN kamu.'},
+    {q:'Berapa batas transaksi per hari?',a:'Batas transfer harian untuk akun Premium adalah Rp 50.000.000 per hari.'},
+    {q:'Bagaimana jika lupa PIN?',a:'Hubungi CS kami di 1500-888 atau gunakan fitur reset PIN melalui verifikasi biometrik.'},
+    {q:'Apakah UNPIX Mobile aman?',a:'Ya, UNPIX Mobile menggunakan enkripsi 256-bit dan autentikasi dua faktor untuk keamanan transaksi kamu.'},
+    {q:'Bagaimana cara topup saldo?',a:'Pilih menu Setor Tunai, pilih metode topup (ATM/transfer), masukkan nominal dan konfirmasi.'},
+  ];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="navigate('akun')">←</button><div class="page-title">FAQ & Bantuan</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      ${faqs.map((f,i)=>`
+        <div class="section-card" style="margin-bottom:10px;cursor:pointer" onclick="toggleFAQ(${i})">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:14px;font-weight:600;flex:1;padding-right:10px">${f.q}</div>
+            <div id="faq-arrow-${i}" style="font-size:18px;color:var(--primary);transition:transform .2s">›</div>
+          </div>
+          <div id="faq-ans-${i}" style="display:none;font-size:13px;color:var(--text-muted);margin-top:10px;line-height:1.5;padding-top:10px;border-top:1px solid var(--border)">${f.a}</div>
+        </div>`).join('')}
+      <div class="section-card" style="text-align:center">
+        <div style="font-size:24px;margin-bottom:8px">📞</div>
+        <div style="font-size:15px;font-weight:700">Butuh Bantuan Lebih?</div>
+        <div style="font-size:13px;color:var(--text-muted);margin:6px 0 14px">CS kami siap 24 jam untuk membantu kamu</div>
+        <button class="btn-primary" onclick="alert('Menghubungi 1500-888...')">Hubungi CS</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleFAQ(i){
+  const ans=document.getElementById('faq-ans-'+i);
+  const arrow=document.getElementById('faq-arrow-'+i);
+  const isOpen=ans.style.display==='block';
+  ans.style.display=isOpen?'none':'block';
+  arrow.style.transform=isOpen?'':'rotate(90deg)';
+}
+
+// CATATAN KEUANGAN
+function renderCatatan(){
+  const {income,expense,selisih}=calcMutasi();
+  const cats=['Transfer','Pulsa','Listrik','E-Commerce','Dompet Digital','Topup','Lainnya'];
+  return `<div class="page" style="background:var(--bg);min-height:100vh">
+    <div class="page-header"><button class="back-btn" onclick="navigate('home')">←</button><div class="page-title">Catatan Keuangan</div></div>
+    <div class="page-body" style="padding-bottom:30px">
+      <div class="summary-card" style="margin-bottom:14px">
+        <div class="summary-item"><div class="summary-label">↓ Total Masuk</div><div class="summary-amount income">${fmt(income)}</div></div>
+        <div class="summary-item"><div class="summary-label">↑ Total Keluar</div><div class="summary-amount expense">${fmt(expense)}</div></div>
+      </div>
+      <div class="section-card" style="margin-bottom:14px">
+        <div class="section-title" style="margin-bottom:14px">Grafik Mingguan (Simulasi)</div>
+        <svg width="100%" height="120" viewBox="0 0 300 120">
+          ${[40,65,35,80,55,90,70].map((h,i)=>`
+            <rect x="${i*40+10}" y="${120-h}" width="28" height="${h}" rx="6" fill="${i===5?'var(--primary)':'var(--primary-pale)'}"/>
+            <text x="${i*40+24}" y="118" text-anchor="middle" font-size="9" fill="var(--text-muted)">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'][i]}</text>
+          `).join('')}
+        </svg>
+      </div>
+      <div class="section-card">
+        <div class="section-title" style="margin-bottom:14px">Per Kategori</div>
+        ${cats.map(c=>{
+          const pct=Math.floor(Math.random()*80+10);
+          return `<div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <div style="font-size:13px;font-weight:600">${c}</div>
+              <div style="font-size:12px;color:var(--text-muted)">${pct}%</div>
+            </div>
+            <div style="background:var(--border);border-radius:4px;height:6px;overflow:hidden">
+              <div style="width:${pct}%;height:100%;background:var(--primary-grad);border-radius:4px"></div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ATTACH EVENTS
+function attachEvents(page){
+  if(page==='login'){
+    document.getElementById('btn-login-main').onclick=()=>showPin('Masukkan PIN','PIN default: 123456',(ok)=>{
+      if(ok) navigate('home');
+    });
+    document.getElementById('btn-fp').onclick=()=>navigate('home');
+  }
+}
+
+// INIT
+document.getElementById('page-container').style.transition='opacity .14s';
+render('splash');
+
+// PWA SERVICE WORKER REGISTRATION
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
